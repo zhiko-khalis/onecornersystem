@@ -10,6 +10,13 @@ const cinzel = Cinzel({
   weight: ['400', '500', '600', '700'],
 })
 
+// const montserrat = Montserrat({
+//   variable: '--font-montserrat',
+//   subsets: ['latin'],
+//   weight: ['400', '500', '600', '700', '800'],
+// })
+
+
 const manrope = Manrope({
   variable: '--font-manrope',
   subsets: ['latin'],
