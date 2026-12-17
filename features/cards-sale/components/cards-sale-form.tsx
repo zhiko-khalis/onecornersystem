@@ -52,7 +52,7 @@ export function CardsSaleForm({ onAdd }: CardsSaleFormProps) {
           onChange={(e) => setName(e.target.value)}
           onKeyDown={handleKeyDown}
           autoFocus
-          className="border-white/10 bg-white/5 text-white placeholder:text-white/20 focus-visible:ring-yellow-500/40"
+          className="border-border bg-muted text-white placeholder:text-white/20 focus-visible:ring-primary/40"
         />
       </div>
 
@@ -69,14 +69,14 @@ export function CardsSaleForm({ onAdd }: CardsSaleFormProps) {
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           onKeyDown={handlePriceKeyDown}
-          className="border-white/10 bg-white/5 text-white placeholder:text-white/20 focus-visible:ring-yellow-500/40"
+          className="border-border bg-muted text-white placeholder:text-white/20 focus-visible:ring-primary/40"
         />
       </div>
 
       <Button
         onClick={handleSubmit}
         disabled={!isValid}
-        className="w-full gap-2 rounded-xl bg-yellow-500 font-semibold text-black hover:bg-yellow-400 disabled:opacity-30"
+        className="w-full gap-2 rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-30"
       >
         <Plus className="h-4 w-4" />
         Add Card

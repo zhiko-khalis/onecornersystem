@@ -5,5 +5,5 @@ export default function DashboardPage() {
 }
 
 export function generateMetadata() {
-  return { title: "Today's Dashboard — Andazyar Phone" }
+  return { title: "Today's Dashboard — One Corner" }
 }

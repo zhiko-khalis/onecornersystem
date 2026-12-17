@@ -34,7 +34,7 @@ function Tile({ label, value, sub, icon, color, isLarge = false, href }: TilePro
 }
 
 function SkeletonTile() {
-  return <div className="h-[88px] animate-pulse rounded-xl border bg-white/5" />
+  return <div className="h-[88px] animate-pulse rounded-xl border bg-muted" />
 }
 
 interface DashboardSummaryCardsProps {
@@ -64,7 +64,7 @@ export function DashboardSummaryCards({ summary, isLoading }: DashboardSummaryCa
           value={formatIQD(s?.totalRevenue ?? 0)}
           sub={`${s?.salesCount ?? 0} sale${s?.salesCount !== 1 ? 's' : ''} today`}
           icon={<TrendingUp  className="h-5 w-5 text-white" />}
-          color="border-emerald-700 bg-emerald-700/40"
+          color="border-primary bg-primary/25"
           isLarge
         />
         <Tile
@@ -80,7 +80,7 @@ export function DashboardSummaryCards({ summary, isLoading }: DashboardSummaryCa
           value={`${net < 0 ? '−' : ''}${formatIQD(Math.abs(net))}`}
           sub="Today's Revenue − Today's Expenses"
           icon={<Scale className="h-5 w-5 text-white" />}
-          color={net >= 0 ? 'border-blue-700 bg-blue-700/40' : 'border-orange-700 bg-orange-700/40'}
+          color={net >= 0 ? 'border-gold-dark bg-gold-dark/35' : 'border-orange-700 bg-orange-700/40'}
           isLarge
         />
         <Tile
@@ -90,7 +90,7 @@ export function DashboardSummaryCards({ summary, isLoading }: DashboardSummaryCa
           icon={<AlertTriangle className="h-5 w-5 text-white" />}
           color={
             lowStockCount > 0
-              ? 'border-yellow-600 bg-yellow-600/40'
+              ? 'border-primary bg-primary/30'
               : 'border-slate-600 bg-slate-700/40'
           }
           isLarge
@@ -104,21 +104,21 @@ export function DashboardSummaryCards({ summary, isLoading }: DashboardSummaryCa
           value={formatIQD(s?.posRevenue ?? 0)}
           sub="product sales today"
           icon={<ShoppingCart className="h-5 w-5 text-white" />}
-          color="border-blue-600/50 bg-blue-600/20"
+          color="border-primary/40 bg-primary/15"
         />
         <Tile
           label="Card Revenue"
           value={formatIQD(s?.cardRevenue ?? 0)}
           sub="card sales today"
           icon={<CreditCard   className="h-5 w-5 text-white" />}
-          color="border-yellow-600/50 bg-yellow-600/20"
+          color="border-primary/50 bg-primary/15"
         />
         <Tile
           label="Repair Revenue"
           value={formatIQD(s?.repairRevenue ?? 0)}
           sub="repair services today"
           icon={<Wrench       className="h-5 w-5 text-white" />}
-          color="border-violet-600/50 bg-violet-600/20"
+          color="border-gold-dark/50 bg-gold-dark/20"
         />
       </div>
     </div>

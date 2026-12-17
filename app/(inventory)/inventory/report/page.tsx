@@ -5,5 +5,5 @@ export default function InventoryReportPage() {
 }
 
 export function generateMetadata() {
-  return { title: 'Inventory Report — Andazyar Phone' }
+  return { title: 'Inventory Report — One Corner' }
 }

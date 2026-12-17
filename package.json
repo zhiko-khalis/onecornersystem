@@ -8,10 +8,13 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate --no-engine && next build",
-    "postinstall": "prisma generate --no-engine",
-    "start": "next start",
-    "lint": "eslint"
+    "build": "prisma generate && next build",
+    "postinstall": "prisma generate",
+    "db:seed": "node prisma/seed.mjs",
+    "db:migrate": "prisma migrate deploy"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

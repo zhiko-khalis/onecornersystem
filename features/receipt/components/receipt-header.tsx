@@ -1,4 +1,5 @@
-import { Store } from 'lucide-react'
+import Image from 'next/image'
+import { BRAND } from '@/constants/brand'
 import type { Receipt } from '../types/receipt.types'
 
 interface ReceiptHeaderProps {
@@ -18,21 +19,21 @@ export function ReceiptHeader({ receipt }: ReceiptHeaderProps) {
 
   return (
     <div className="receipt-header space-y-4 pb-4 text-center">
-      {/* Store branding */}
       <div className="flex flex-col items-center gap-2">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black">
-          <Store className="h-6 w-6 text-white" />
+        <div className="inline-flex items-center rounded-lg bg-black px-4 py-3">
+          <Image
+            src={BRAND.logoSrc}
+            alt={BRAND.name}
+            width={330}
+            height={72}
+            className="h-12 w-auto object-contain"
+          />
         </div>
-        <div>
-          <h1 className="text-xl font-black tracking-widest text-black">ANDAZYAR PHONE</h1>
-          <p className="text-xs text-gray-500">Mobile Shop · Kabul, Afghanistan</p>
-        </div>
+        <p className="text-xs text-gray-500">{BRAND.tagline}</p>
       </div>
 
-      {/* Divider */}
       <div className="border-t border-dashed border-gray-300" />
 
-      {/* Invoice metadata */}
       <div className="space-y-1 text-sm">
         <div className="flex justify-between">
           <span className="text-gray-500">Invoice #</span>
@@ -62,7 +63,6 @@ export function ReceiptHeader({ receipt }: ReceiptHeaderProps) {
         )}
       </div>
 
-      {/* Divider */}
       <div className="border-t border-dashed border-gray-300" />
     </div>
   )

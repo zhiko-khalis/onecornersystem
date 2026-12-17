@@ -5,5 +5,5 @@ export default function RepairReportPage() {
 }
 
 export function generateMetadata() {
-  return { title: 'Repair Report — Andazyar Phone' }
+  return { title: 'Repair Report — One Corner' }
 }

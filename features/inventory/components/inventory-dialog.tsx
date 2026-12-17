@@ -18,9 +18,11 @@ const EMPTY_FORM: ProductFormData = {
   name: '',
   sku: '',
   price: 0,
+  highEmployeePrice: 0,
   cost: 0,
   stock: 0,
   category: '',
+  subcategory: '',
 }
 
 function validateForm(values: ProductFormData): ProductFormErrors {
@@ -28,7 +30,10 @@ function validateForm(values: ProductFormData): ProductFormErrors {
   if (!values.name.trim()) errors.name = 'Name is required'
   if (!values.sku.trim()) errors.sku = 'SKU is required'
   if (!values.category.trim()) errors.category = 'Category is required'
-  if (values.price <= 0) errors.price = 'Price must be greater than 0'
+  if (values.price <= 0) errors.price = 'Employee price must be greater than 0'
+  if (values.highEmployeePrice <= 0) {
+    errors.highEmployeePrice = 'High Employee price must be greater than 0'
+  }
   if (values.cost <= 0) errors.cost = 'Cost must be greater than 0'
   if (values.stock < 0) errors.stock = 'Stock cannot be negative'
   return errors
@@ -61,9 +66,11 @@ export function InventoryDialog({
               name: product.name,
               sku: product.sku,
               price: product.price,
+              highEmployeePrice: product.highEmployeePrice,
               cost: product.cost,
               stock: product.stock,
               category: product.category,
+              subcategory: product.subcategory ?? '',
             }
           : EMPTY_FORM,
       )
@@ -82,7 +89,11 @@ export function InventoryDialog({
       setErrors(validationErrors)
       return
     }
-    onSave(values)
+    onSave({
+      ...values,
+      subcategory: values.subcategory.trim(),
+      stock: values.stock >= 0 ? values.stock : 0,
+    })
   }
 
   return (
@@ -97,7 +108,12 @@ export function InventoryDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <InventoryForm values={values} errors={errors} onChange={handleChange} />
+        <InventoryForm
+          values={values}
+          errors={errors}
+          onChange={handleChange}
+          isEditing={isEditing}
+        />
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isSaving}>

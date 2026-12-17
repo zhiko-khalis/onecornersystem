@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic'
 interface CreateCardSaleBody {
   items:         CardSaleItem[]
   paymentMethod: 'CASH' | 'CARD'
+  userId?:       string
 }
 
 function isValidBody(b: unknown): b is CreateCardSaleBody {
@@ -25,6 +26,7 @@ function isValidBody(b: unknown): b is CreateCardSaleBody {
   }
 
   if (body.paymentMethod !== 'CASH' && body.paymentMethod !== 'CARD') return false
+  if ('userId' in body && body.userId !== undefined && typeof body.userId !== 'string') return false
   return true
 }
 
@@ -38,6 +40,7 @@ export async function POST(request: Request): Promise<Response> {
     const sale = await cardsSaleDb.create({
       items:         body.items,
       paymentMethod: body.paymentMethod,
+      userId:        body.userId,
     })
 
     return created({ id: sale.id, total: sale.total })

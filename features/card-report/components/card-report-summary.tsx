@@ -54,14 +54,14 @@ export function CardReportSummarySection({ summary, isLoading, monthLabel }: Car
         value={formatIQD(summary?.monthlyRevenue ?? 0)}
         sub={monthLabel}
         icon={<DollarSign className="h-5 w-5 text-white" />}
-        color="border-yellow-700 bg-yellow-700/50"
+        color="border-gold-dark bg-gold-dark/40"
       />
       <SummaryTile
         label="Monthly Transactions"
         value={String(summary?.monthlySales ?? 0)}
         sub={monthLabel}
         icon={<CreditCard className="h-5 w-5 text-white" />}
-        color="border-yellow-600 bg-yellow-600/40"
+        color="border-primary bg-primary/30"
       />
     </div>
   )

@@ -13,12 +13,12 @@ export function Cart() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <ShoppingCart className="h-4 w-4 text-white/50" />
           <h2 className="text-sm font-semibold text-white">Cart</h2>
           {itemCount > 0 && (
-            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-emerald-500 px-1.5 text-[10px] font-bold text-white">
+            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
               {itemCount}
             </span>
           )}

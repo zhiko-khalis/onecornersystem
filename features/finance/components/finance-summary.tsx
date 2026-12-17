@@ -14,7 +14,7 @@ interface StatCardProps {
 
 function StatCard({ title, value, sub, icon, color, isLoading }: StatCardProps) {
   return (
-    <div className={cn('flex flex-col gap-4 rounded-xl border border-white/5 bg-[#1c2128] p-5')}>
+    <div className={cn('flex flex-col gap-4 rounded-xl border border-border bg-card p-5')}>
       <div className="flex items-center justify-between">
         <p className="text-sm text-white/50">{title}</p>
         <div className={cn('flex h-9 w-9 items-center justify-center rounded-lg', color)}>
@@ -50,8 +50,8 @@ export function FinanceSummaryCards({ summary, isLoading }: FinanceSummaryProps)
         title="Total Revenue"
         value={formatIQD(summary?.totalRevenue ?? 0)}
         sub={`From ${summary?.totalSales ?? 0} sale${(summary?.totalSales ?? 0) !== 1 ? 's' : ''}`}
-        icon={<TrendingUp className="h-4 w-4 text-emerald-400" />}
-        color="bg-emerald-500/10"
+        icon={<TrendingUp className="h-4 w-4 text-primary" />}
+        color="bg-primary/10"
         isLoading={isLoading}
       />
       <StatCard
@@ -76,10 +76,10 @@ export function FinanceSummaryCards({ summary, isLoading }: FinanceSummaryProps)
         sub={`${summary?.netProfitMargin?.toFixed(1) ?? '0.0'}% net margin`}
         icon={
           isProfit
-            ? <TrendingUp  className="h-4 w-4 text-emerald-400" />
+            ? <TrendingUp  className="h-4 w-4 text-primary" />
             : <TrendingDown className="h-4 w-4 text-red-400" />
         }
-        color={isProfit ? 'bg-emerald-500/10' : 'bg-red-500/10'}
+        color={isProfit ? 'bg-primary/10' : 'bg-red-500/10'}
         isLoading={isLoading}
       />
     </div>

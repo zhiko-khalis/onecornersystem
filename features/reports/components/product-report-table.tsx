@@ -78,7 +78,7 @@ export function ProductReportTable({ rows, isLoading }: ProductReportTableProps)
                       {row.paymentMethod}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums text-emerald-500">
+                  <TableCell className="text-right font-semibold tabular-nums text-primary">
                     {formatIQD(row.total)}
                   </TableCell>
                   <TableCell className="text-right text-sm text-muted-foreground">

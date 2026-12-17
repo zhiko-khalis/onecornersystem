@@ -5,5 +5,5 @@ export default function ExpensesPage() {
 }
 
 export function generateMetadata() {
-  return { title: 'Expenses — Andazyar Phone' }
+  return { title: 'Expenses — One Corner' }
 }

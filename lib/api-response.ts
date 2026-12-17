@@ -12,6 +12,10 @@ export function badRequest(error: string): NextResponse {
   return NextResponse.json({ success: false, error }, { status: 400 })
 }
 
+export function unauthorized(error = 'Unauthorized'): NextResponse {
+  return NextResponse.json({ success: false, error }, { status: 401 })
+}
+
 export function notFound(error = 'Not found'): NextResponse {
   return NextResponse.json({ success: false, error }, { status: 404 })
 }

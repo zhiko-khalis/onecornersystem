@@ -15,7 +15,7 @@ function SkeletonRow() {
   return (
     <TableRow>
       {Array.from({ length: 4 }).map((_, i) => (
-        <TableCell key={i}><div className="h-4 animate-pulse rounded bg-white/5" /></TableCell>
+        <TableCell key={i}><div className="h-4 animate-pulse rounded bg-muted" /></TableCell>
       ))}
     </TableRow>
   )
@@ -37,10 +37,10 @@ export function ExpenseTable({
   deletingExpenseId,
 }: ExpenseTableProps) {
   return (
-    <div className="rounded-xl border border-white/5 bg-[#1c2128]">
+    <div className="rounded-xl border border-border bg-card">
       <Table>
         <TableHeader>
-          <TableRow className="border-white/5">
+          <TableRow className="border-border">
             <TableHead className="text-white/40">Title</TableHead>
             <TableHead className="text-white/40">Category</TableHead>
             <TableHead className="text-right text-white/40">Amount</TableHead>
@@ -72,7 +72,7 @@ export function ExpenseTable({
                 <TableRow
                   key={exp.id}
                   className={cn(
-                    'border-white/5 transition-colors hover:bg-white/[0.02]',
+                    'border-border transition-colors hover:bg-white/[0.02]',
                     isLarge && 'bg-red-500/5 hover:bg-red-500/10',
                   )}
                 >

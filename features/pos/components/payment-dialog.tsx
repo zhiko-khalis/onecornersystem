@@ -156,18 +156,25 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
         }
 
       },
-      onError: () => setPhase('payment'),
+      onError: (error) => {
+        setPhase('payment')
+        addToast({
+          variant: 'error',
+          title: 'Sale failed',
+          description: error instanceof Error ? error.message : 'Could not complete the sale. Please try again.',
+        })
+      },
     })
   }
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && phase !== 'processing' && onClose()}>
-      <DialogContent className="border-white/10 bg-[#161b22] sm:max-w-lg">
+      <DialogContent className="border-border bg-popover sm:max-w-lg">
         {phase === 'success' && successSnapshot ? (
           <div className="flex flex-col gap-4 py-2 text-center">
             <div className="flex flex-col items-center gap-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10">
-                <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                <CheckCircle2 className="h-8 w-8 text-primary" />
               </div>
               <DialogHeader className="space-y-1 sm:text-center">
                 <DialogTitle className="text-lg font-bold text-white">
@@ -178,14 +185,14 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
                 </DialogDescription>
               </DialogHeader>
             </div>
-            <div className="w-full rounded-xl border border-white/5 bg-[#1c2128] p-4 text-sm">
+            <div className="w-full rounded-xl border border-border bg-card p-4 text-sm">
               <div className="flex justify-between text-white/60">
                 <span>Items</span>
                 <span>{successSnapshot.itemCount}</span>
               </div>
               <div className="mt-1 flex justify-between font-bold text-white">
                 <span>Total</span>
-                <span className="text-emerald-400">{formatIQD(successSnapshot.total)}</span>
+                <span className="text-primary">{formatIQD(successSnapshot.total)}</span>
               </div>
               <div className="mt-1 flex justify-between text-white/60">
                 <span>Payment</span>
@@ -197,7 +204,7 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
                 type="button"
                 variant="outline"
                 onClick={() => openReceiptPrintWindow(receiptId)}
-                className="flex-1 border-white/10 text-white/80 hover:bg-white/5 hover:text-white"
+                className="flex-1 border-border text-white/80 hover:bg-muted hover:text-white"
               >
                 <Printer className="mr-2 h-4 w-4" />
                 Print receipt
@@ -205,7 +212,7 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
               <Button
                 type="button"
                 onClick={onClose}
-                className="flex-1 bg-emerald-600 text-white hover:bg-emerald-500"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 Continue selling
               </Button>
@@ -216,7 +223,7 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
           <>
             <DialogHeader>
               <DialogTitle className="text-white">
-                <Receipt className="mr-2 inline h-5 w-5 text-emerald-400" />
+                <Receipt className="mr-2 inline h-5 w-5 text-primary" />
                 Complete Payment
               </DialogTitle>
               <DialogDescription className="text-white/40">
@@ -225,9 +232,9 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
             </DialogHeader>
 
             {/* ── Editable Item List ── */}
-            <div className="rounded-xl border border-white/5 bg-[#1c2128] p-4">
+            <div className="rounded-xl border border-border bg-card p-4">
               <div className="mb-3 flex items-center gap-1.5">
-                <Edit2 className="h-3.5 w-3.5 text-emerald-400" />
+                <Edit2 className="h-3.5 w-3.5 text-primary" />
                 <span className="text-xs font-semibold uppercase tracking-wider text-white/40">
                   Items
                 </span>
@@ -252,7 +259,7 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
                         step="1"
                         value={itemPriceInputs[item.productId] ?? String(item.price)}
                         onChange={(e) => handleItemPriceChange(item.productId, e.target.value)}
-                        className="h-8 border-white/10 bg-[#161b22] pr-12 text-right text-sm text-white focus-visible:border-emerald-500/50 focus-visible:ring-emerald-500/30"
+                        className="h-8 border-border bg-popover pr-12 text-right text-sm text-white focus-visible:border-primary/50 focus-visible:ring-primary/30"
                       />
                       <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-white/30">
                         IQD
@@ -264,12 +271,12 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
             </div>
 
             {/* ── Order summary ── */}
-            <div className="rounded-xl border border-white/5 bg-[#1c2128] p-4 text-sm">
+            <div className="rounded-xl border border-border bg-card p-4 text-sm">
               <div className="flex justify-between text-white/50">
                 <span>Subtotal</span>
                 <span>{formatIQD(subtotal)}</span>
               </div>
-              <div className="mt-2 flex items-center justify-between border-t border-white/5 pt-2">
+              <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
                 <span className="font-bold text-white">Total</span>
                 <div className="relative w-44">
                   <Input
@@ -278,15 +285,15 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
                     step="1"
                     value={totalInput}
                     onChange={(e) => handleTotalChange(e.target.value)}
-                    className="h-9 border-emerald-500/30 bg-[#161b22] pr-12 text-right text-lg font-bold text-emerald-400 focus-visible:border-emerald-500/60 focus-visible:ring-emerald-500/30"
+                    className="h-9 border-primary/30 bg-popover pr-12 text-right text-lg font-bold text-primary focus-visible:border-primary/60 focus-visible:ring-primary/30"
                   />
-                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-emerald-400/50">
+                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-primary/50">
                     IQD
                   </span>
                 </div>
               </div>
               {customTotal != null && customTotal !== subtotal && (
-                <p className="mt-1.5 text-right text-xs text-amber-400/70">
+                <p className="mt-1.5 text-right text-xs text-primary/70">
                   Custom total — calculated was {formatIQD(subtotal)}
                 </p>
               )}
@@ -304,8 +311,8 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
                     className={cn(
                       'flex items-center justify-center gap-2 rounded-xl border py-3 text-sm font-medium transition-all',
                       method === m
-                        ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
-                        : 'border-white/10 bg-[#1c2128] text-white/50 hover:border-white/20 hover:text-white/70',
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-card text-white/50 hover:border-white/20 hover:text-white/70',
                     )}
                   >
                     {m === 'cash' ? (
@@ -325,14 +332,14 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
                 variant="outline"
                 onClick={onClose}
                 disabled={phase === 'processing'}
-                className="flex-1 border-white/10 text-white/60 hover:bg-white/5 hover:text-white"
+                className="flex-1 border-border text-white/60 hover:bg-muted hover:text-white"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleCompleteSale}
                 disabled={!canComplete || phase === 'processing'}
-                className="flex-1 bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-30"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary disabled:opacity-30"
               >
                 {phase === 'processing' ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

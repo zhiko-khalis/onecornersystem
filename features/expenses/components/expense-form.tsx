@@ -52,7 +52,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="border-white/10 bg-[#161b22] sm:max-w-md">
+      <DialogContent className="border-border bg-popover sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">Add Expense</DialogTitle>
           <DialogDescription className="text-white/40">
@@ -69,7 +69,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
               value={values.title}
               onChange={(e) => set('title', e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-              className="border-white/10 bg-[#1c2128] text-white placeholder:text-white/20"
+              className="border-border bg-card text-white placeholder:text-white/20"
             />
             {errors.title && <p className="text-xs text-red-400">{errors.title}</p>}
           </div>
@@ -85,7 +85,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
               value={values.amount || ''}
               onChange={(e) => set('amount', parseFloat(e.target.value) || 0)}
               onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-              className="border-white/10 bg-[#1c2128] text-white placeholder:text-white/20"
+              className="border-border bg-card text-white placeholder:text-white/20"
             />
             {errors.amount && <p className="text-xs text-red-400">{errors.amount}</p>}
           </div>
@@ -99,7 +99,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
               placeholder="e.g. Rent, Utilities, Staff"
               value={values.category}
               onChange={(e) => set('category', e.target.value)}
-              className="border-white/10 bg-[#1c2128] text-white placeholder:text-white/20"
+              className="border-border bg-card text-white placeholder:text-white/20"
             />
             {/* Quick-pick shortcuts */}
             <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -108,7 +108,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
                   key={cat}
                   type="button"
                   onClick={() => set('category', cat)}
-                  className="rounded-md border border-white/10 px-2 py-0.5 text-xs text-white/40 transition-colors hover:border-red-500/40 hover:text-red-400"
+                  className="rounded-md border border-border px-2 py-0.5 text-xs text-white/40 transition-colors hover:border-red-500/40 hover:text-red-400"
                 >
                   {cat}
                 </button>
@@ -122,7 +122,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
             variant="outline"
             onClick={handleClose}
             disabled={isPending}
-            className="border-white/10 text-white/60 hover:bg-white/5 hover:text-white"
+            className="border-border text-white/60 hover:bg-muted hover:text-white"
           >
             Cancel
           </Button>

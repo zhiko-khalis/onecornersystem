@@ -27,7 +27,7 @@ function Tile({ label, value, icon, color }: TileProps) {
 }
 
 function SkeletonTile() {
-  return <div className="h-24 animate-pulse rounded-xl border bg-white/5" />
+  return <div className="h-24 animate-pulse rounded-xl border bg-muted" />
 }
 
 interface ExpenseSummaryProps {

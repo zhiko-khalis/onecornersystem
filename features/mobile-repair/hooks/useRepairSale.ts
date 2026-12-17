@@ -16,7 +16,6 @@ export function useRepairSale() {
 
   const qc           = useQueryClient()
   const { addToast } = useToastStore()
-
   const addRepair = useCallback((name: string, price: number) => {
     setItems((prev) => [...prev, { id: crypto.randomUUID(), name, price }])
   }, [])

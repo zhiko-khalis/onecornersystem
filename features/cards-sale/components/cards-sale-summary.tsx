@@ -26,7 +26,7 @@ export function CardsSaleSummary({
   const isEmpty = itemCount === 0
 
   return (
-    <div className="shrink-0 space-y-4 border-t border-white/5 pt-4">
+    <div className="shrink-0 space-y-4 border-t border-border pt-4">
       {/* Subtotal row */}
       <div className="flex items-center justify-between text-sm">
         <span className="text-white/50">
@@ -36,12 +36,12 @@ export function CardsSaleSummary({
       </div>
 
       {/* Divider */}
-      <div className="h-px bg-white/5" />
+      <div className="h-px bg-muted" />
 
       {/* Total */}
       <div className="flex items-center justify-between">
         <span className="text-base font-bold text-white">Total</span>
-        <span className="text-2xl font-black tracking-tight text-yellow-400">
+        <span className="text-2xl font-black tracking-tight text-primary">
           {formatIQD(total)}
         </span>
       </div>
@@ -56,8 +56,8 @@ export function CardsSaleSummary({
             className={cn(
               'flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-medium transition-all',
               paymentMethod === m
-                ? 'border-yellow-500/50 bg-yellow-500/15 text-yellow-300'
-                : 'border-white/10 text-white/40 hover:border-white/20 hover:text-white/60',
+                ? 'border-primary/50 bg-primary/15 text-gold-light'
+                : 'border-border text-white/40 hover:border-white/20 hover:text-white/60',
             )}
           >
             {m === 'CASH'
@@ -72,7 +72,7 @@ export function CardsSaleSummary({
       <Button
         onClick={onComplete}
         disabled={isEmpty || isProcessing}
-        className="h-12 w-full gap-2 rounded-xl bg-yellow-500 text-base font-bold text-black shadow-lg shadow-yellow-900/30 hover:bg-yellow-400 disabled:opacity-30"
+        className="h-12 w-full gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90 disabled:opacity-30"
       >
         {isProcessing
           ? <><Loader2 className="h-5 w-5 animate-spin" /> Processing…</>

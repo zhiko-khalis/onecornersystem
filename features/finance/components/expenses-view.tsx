@@ -19,15 +19,15 @@ export function ExpensesView() {
   const total = expenses.reduce((s, e) => s + e.amount, 0)
 
   return (
-    <div className="min-h-screen bg-[#0e1117] p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="mx-auto max-w-4xl space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild className="text-white/40 hover:text-white">
+          <Button variant="ghost" size="icon" asChild className="text-muted-foreground hover:bg-primary/10 hover:text-primary">
             <Link href="/finance"><ArrowLeft className="h-5 w-5" /></Link>
           </Button>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-white">Expenses</h1>
+            <h1 className="font-display text-2xl font-semibold tracking-wide text-primary">Expenses</h1>
             <p className="text-sm text-white/40">
               {expenses.length} expense{expenses.length !== 1 ? 's' : ''} · Total:{' '}
               <span className="text-red-400">{formatIQD(total)}</span>
@@ -39,10 +39,10 @@ export function ExpensesView() {
         </div>
 
         {/* Expenses table */}
-        <div className="rounded-xl border border-white/5 bg-[#1c2128]">
+        <div className="rounded-xl border border-border bg-card">
           <Table>
             <TableHeader>
-              <TableRow className="border-white/5">
+              <TableRow className="border-border">
                 <TableHead className="text-white/40">Title</TableHead>
                 <TableHead className="text-white/40">Category</TableHead>
                 <TableHead className="text-right text-white/40">Amount</TableHead>
@@ -52,10 +52,10 @@ export function ExpensesView() {
             <TableBody>
               {isLoading ? (
                 Array.from({ length: 4 }).map((_, i) => (
-                  <TableRow key={i} className="border-white/5">
+                  <TableRow key={i} className="border-border">
                     {Array.from({ length: 4 }).map((__, j) => (
                       <TableCell key={j}>
-                        <div className="h-4 animate-pulse rounded bg-white/5" />
+                        <div className="h-4 animate-pulse rounded bg-muted" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -71,7 +71,7 @@ export function ExpensesView() {
                 </TableRow>
               ) : (
                 expenses.map((exp) => (
-                  <TableRow key={exp.id} className="border-white/5 hover:bg-white/[0.02]">
+                  <TableRow key={exp.id} className="border-border hover:bg-white/[0.02]">
                     <TableCell className="font-medium text-white/90">{exp.title}</TableCell>
                     <TableCell>
                       {exp.category ? (

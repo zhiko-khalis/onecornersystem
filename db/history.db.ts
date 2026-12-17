@@ -94,17 +94,27 @@ export const historyDb = {
     })
   },
 
-  getSummary: async (): Promise<HistorySummary> => {
+  getSummary: async (opts?: { from?: Date; to?: Date }): Promise<HistorySummary> => {
     interface Agg { _sum: { amount: number | null }; _count: number }
+
+    const dateFilter =
+      opts?.from || opts?.to
+        ? {
+            createdAt: {
+              ...(opts.from ? { gte: opts.from } : {}),
+              ...(opts.to ? { lte: opts.to } : {}),
+            },
+          }
+        : undefined
 
     const [income, expenses] = await Promise.all([
       prisma.transaction.aggregate({
-        where:  { type: 'SALE' },
+        where:  { type: 'SALE', ...dateFilter },
         _sum:   { amount: true },
         _count: true,
       }) as Promise<Agg>,
       prisma.transaction.aggregate({
-        where:  { type: 'EXPENSE' },
+        where:  { type: 'EXPENSE', ...dateFilter },
         _sum:   { amount: true },
         _count: true,
       }) as Promise<Agg>,

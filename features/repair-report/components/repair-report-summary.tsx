@@ -54,14 +54,14 @@ export function RepairReportSummarySection({ summary, isLoading, monthLabel }: R
         value={formatIQD(summary?.monthlyRevenue ?? 0)}
         sub={monthLabel}
         icon={<DollarSign className="h-5 w-5 text-white" />}
-        color="border-violet-700 bg-violet-700/50"
+        color="border-gold-dark bg-gold-dark/40"
       />
       <Tile
         label="Monthly Repairs"
         value={String(summary?.monthlySales ?? 0)}
         sub={monthLabel}
         icon={<Wrench className="h-5 w-5 text-white" />}
-        color="border-violet-600 bg-violet-600/40"
+        color="border-primary bg-primary/40"
       />
     </div>
   )

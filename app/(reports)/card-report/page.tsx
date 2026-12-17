@@ -5,5 +5,5 @@ export default function CardReportPage() {
 }
 
 export function generateMetadata() {
-  return { title: 'Card Report — Andazyar Phone' }
+  return { title: 'Card Report — One Corner' }
 }

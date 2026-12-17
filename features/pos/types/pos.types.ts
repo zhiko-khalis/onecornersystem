@@ -3,6 +3,7 @@ export interface PosProduct {
   name: string
   sku: string
   price: number
+  highEmployeePrice: number
   cost: number
   stock: number
   category: string
@@ -34,7 +35,8 @@ export interface CartTotals {
 }
 
 export function computeCartTotals(items: CartItem[], customTotal?: number | null): CartTotals {
-  const subtotal = Math.round(items.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100
+  const subtotal =
+    Math.round(items.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100
   const total = customTotal != null ? customTotal : subtotal
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
   return { subtotal, total, itemCount }

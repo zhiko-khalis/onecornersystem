@@ -28,7 +28,7 @@ export function CardReportFilters({ search, onSearch, onClear }: CardReportFilte
         <button
           type="button"
           onClick={onClear}
-          className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-400"
+          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-400"
         >
           <X className="h-3.5 w-3.5" />
           Clear

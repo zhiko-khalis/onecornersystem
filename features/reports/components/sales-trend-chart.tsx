@@ -76,10 +76,10 @@ export function SalesTrendChart({ data, isLoading }: SalesTrendChartProps) {
             <Line
               type="monotone"
               dataKey="revenue"
-              stroke="#10b981"
+              stroke="#f28c28"
               strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4, fill: '#10b981' }}
+              activeDot={{ r: 4, fill: '#f28c28' }}
             />
           </LineChart>
         </ResponsiveContainer>

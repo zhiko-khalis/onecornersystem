@@ -26,7 +26,7 @@ function Row({
       <span
         className={cn(
           'font-mono text-sm font-semibold',
-          highlight === 'positive' && 'text-emerald-400',
+          highlight === 'positive' && 'text-primary',
           highlight === 'negative' && 'text-red-400',
           highlight === 'neutral'  && 'text-white',
           !highlight               && 'text-white/70',
@@ -39,7 +39,7 @@ function Row({
 }
 
 function Divider() {
-  return <div className="h-px bg-white/5" />
+  return <div className="h-px bg-muted" />
 }
 
 function SkeletonRow() {
@@ -58,11 +58,11 @@ export function ProfitLossCard({ summary, isLoading }: ProfitLossCardProps) {
   const grossIsPositive = (summary?.grossProfit ?? 0) >= 0
 
   return (
-    <div className="rounded-xl border border-white/5 bg-[#1c2128] p-6">
+    <div className="rounded-xl border border-border bg-card p-6">
       {/* Header */}
       <div className="mb-4 flex items-center gap-2">
         {netIsPositive
-          ? <TrendingUp  className="h-5 w-5 text-emerald-400" />
+          ? <TrendingUp  className="h-5 w-5 text-primary" />
           : <TrendingDown className="h-5 w-5 text-red-400" />}
         <h2 className="text-base font-semibold text-white">Income Statement</h2>
       </div>
@@ -106,7 +106,7 @@ export function ProfitLossCard({ summary, isLoading }: ProfitLossCardProps) {
         <div className={cn(
           'mt-5 flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold',
           netIsPositive
-            ? 'bg-emerald-500/10 text-emerald-400'
+            ? 'bg-primary/10 text-primary'
             : 'bg-red-500/10 text-red-400',
         )}>
           {netIsPositive

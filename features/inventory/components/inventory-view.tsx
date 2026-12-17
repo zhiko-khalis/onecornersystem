@@ -31,7 +31,10 @@ export function InventoryView() {
     if (!term) return products
     return products.filter(
       (p) =>
-        p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term),
+        p.name.toLowerCase().includes(term) ||
+        p.sku.toLowerCase().includes(term) ||
+        p.category.toLowerCase().includes(term) ||
+        p.subcategory.toLowerCase().includes(term),
     )
   }, [products, search])
 
@@ -79,7 +82,7 @@ export function InventoryView() {
   const isSaving = createMutation.isPending || updateMutation.isPending
 
   return (
-    <div className="min-h-screen bg-[#0e1117] p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Page header */}
         <div className="flex items-center gap-4">
@@ -89,7 +92,7 @@ export function InventoryView() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-white">Inventory Management</h1>
+            <h1 className="font-display text-2xl font-semibold tracking-wide text-primary">Inventory Management</h1>
             <p className="text-sm text-muted-foreground">
               {isLoading ? '…' : `${filteredProducts.length} product${filteredProducts.length !== 1 ? 's' : ''}`}
             </p>

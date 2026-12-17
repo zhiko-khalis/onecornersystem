@@ -56,17 +56,19 @@ export function DashboardOverview() {
   }, [queryClient, trackedDay])
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#0e1117]">
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
       {/* Header */}
-      <div className="shrink-0 border-b border-white/5 bg-[#0e1117] px-6 py-5">
+      <div className="shrink-0 border-b border-border bg-background/95 px-6 py-5 backdrop-blur">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" asChild className="text-white/40 hover:text-white">
+          <Button variant="ghost" size="icon" asChild className="text-muted-foreground hover:bg-primary/10 hover:text-primary">
             <Link href="/" aria-label="Back to main page">
               <ArrowLeft className="h-5 w-5" />
             </Link>
           </Button>
           <div>
-            <h1 className="text-2xl font-black text-white">Today&apos;s Overview</h1>
+            <h1 className="font-display text-2xl font-semibold tracking-wide text-primary">
+              Today&apos;s Overview
+            </h1>
             <p className="mt-0.5 text-sm text-muted-foreground">{today}</p>
           </div>
         </div>

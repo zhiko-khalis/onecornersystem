@@ -26,7 +26,7 @@ export const CartItem = memo(function CartItem({ item }: CartItemProps) {
   const stockLow = item.stock <= 1
 
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-white/5 bg-[#1c2128] p-3 transition-colors hover:bg-[#22272e]">
+    <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent">
       {/* Info — below 900px: name → stock → unit price; desktop: name → unit price → stock */}
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="truncate text-sm font-medium text-white/90">{item.name}</p>
@@ -35,7 +35,7 @@ export const CartItem = memo(function CartItem({ item }: CartItemProps) {
             className={cn(
               'order-1 text-[9px] tabular-nums min-[900px]:order-2 min-[900px]:text-[10px]',
               stockLow
-                ? 'max-[899px]:font-medium max-[899px]:text-red-300 min-[900px]:text-yellow-400/80'
+                ? 'max-[899px]:font-medium max-[899px]:text-red-300 min-[900px]:text-primary/80'
                 : 'text-white/35',
             )}
           >
@@ -46,7 +46,7 @@ export const CartItem = memo(function CartItem({ item }: CartItemProps) {
           </p>
         </div>
         {atMax && (
-          <p className="mt-0.5 text-[10px] text-yellow-400/70">Max stock reached</p>
+          <p className="mt-0.5 text-[10px] text-primary/70">Max stock reached</p>
         )}
       </div>
 
@@ -57,7 +57,7 @@ export const CartItem = memo(function CartItem({ item }: CartItemProps) {
             variant="ghost"
             size="icon"
             onClick={handleDecrease}
-            className="h-6 w-6 rounded-md border border-white/10 text-white/60 hover:border-white/20 hover:bg-white/5 hover:text-white"
+            className="h-6 w-6 rounded-md border border-border text-white/60 hover:border-white/20 hover:bg-muted hover:text-white"
           >
             <Minus className="h-3 w-3" />
           </Button>
@@ -69,12 +69,12 @@ export const CartItem = memo(function CartItem({ item }: CartItemProps) {
             size="icon"
             onClick={handleIncrease}
             disabled={atMax}
-            className="h-6 w-6 rounded-md border border-white/10 text-white/60 hover:border-white/20 hover:bg-white/5 hover:text-white disabled:opacity-30"
+            className="h-6 w-6 rounded-md border border-border text-white/60 hover:border-white/20 hover:bg-muted hover:text-white disabled:opacity-30"
           >
             <Plus className="h-3 w-3" />
           </Button>
         </div>
-        <span className="text-sm font-bold text-emerald-400">
+        <span className="text-sm font-bold text-primary">
           {formatIQD(itemTotal)}
         </span>
       </div>

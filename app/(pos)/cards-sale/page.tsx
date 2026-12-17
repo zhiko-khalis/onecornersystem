@@ -5,5 +5,5 @@ export default function CardsSalePage() {
 }
 
 export function generateMetadata() {
-  return { title: 'Sale of Cards — Andazyar Phone' }
+  return { title: 'Sale of Cards — One Corner' }
 }

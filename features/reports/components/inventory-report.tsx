@@ -107,31 +107,31 @@ export function InventoryReport({ report, isLoading }: InventoryReportProps) {
             label="Total Stock Value"
             value={formatIQD(report.grandTotalValue)}
             sub={`${report.totalUnits.toLocaleString()} units`}
-            icon={<DollarSign className="h-6 w-6 text-emerald-400" />}
-            color="border-emerald-500/20 bg-emerald-500/5"
+            icon={<DollarSign className="h-6 w-6 text-primary" />}
+            color="border-primary/20 bg-primary/5"
           />
           <SummaryTile
             label="Total Stock Cost"
             value={formatIQD(report.grandTotalCost)}
             sub="what you paid"
-            icon={<DollarSign className="h-6 w-6 text-blue-400" />}
-            color="border-blue-500/20 bg-blue-500/5"
+            icon={<DollarSign className="h-6 w-6 text-gold-light" />}
+            color="border-primary/20 bg-primary/5"
           />
           <SummaryTile
             label="Potential Profit"
             value={formatIQD(report.grandTotalProfit)}
             sub="if all stock sells"
-            icon={<TrendingUp className="h-6 w-6 text-violet-400" />}
-            color="border-violet-500/20 bg-violet-500/5"
+            icon={<TrendingUp className="h-6 w-6 text-primary" />}
+            color="border-primary/20 bg-primary/5"
           />
           <SummaryTile
             label="Stock Alerts"
             value={String(report.outOfStockCount + report.lowStockCount)}
             sub={`${report.outOfStockCount} out · ${report.lowStockCount} low`}
-            icon={<AlertTriangle className="h-6 w-6 text-yellow-400" />}
+            icon={<AlertTriangle className="h-6 w-6 text-primary" />}
             color={
               report.outOfStockCount + report.lowStockCount > 0
-                ? 'border-yellow-500/20 bg-yellow-500/5'
+                ? 'border-primary/20 bg-primary/5'
                 : 'border-gray-500/10 bg-muted/20'
             }
           />
@@ -152,7 +152,7 @@ export function InventoryReport({ report, isLoading }: InventoryReportProps) {
           className={cn(
             'flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
             lowStockOnly
-              ? 'border-yellow-500/60 bg-yellow-500/15 text-yellow-500'
+              ? 'border-primary/60 bg-primary/15 text-primary'
               : 'border-border text-muted-foreground hover:border-primary/40 hover:text-foreground',
           )}
         >
@@ -215,7 +215,7 @@ export function InventoryReport({ report, isLoading }: InventoryReportProps) {
                       key={item.id}
                       className={cn(
                         status === 'OUT' && 'bg-red-500/5',
-                        status === 'LOW' && 'bg-yellow-500/5',
+                        status === 'LOW' && 'bg-primary/5',
                       )}
                     >
                       <TableCell className="font-medium">{item.name}</TableCell>
@@ -232,7 +232,7 @@ export function InventoryReport({ report, isLoading }: InventoryReportProps) {
                       <TableCell className="text-right tabular-nums text-muted-foreground">
                         {formatIQD(item.cost)}
                       </TableCell>
-                      <TableCell className="text-right font-semibold tabular-nums text-emerald-500">
+                      <TableCell className="text-right font-semibold tabular-nums text-primary">
                         {formatIQD(item.totalValue)}
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-muted-foreground">
@@ -240,7 +240,7 @@ export function InventoryReport({ report, isLoading }: InventoryReportProps) {
                       </TableCell>
                       <TableCell className={cn(
                         'text-right font-semibold tabular-nums',
-                        item.potentialProfit >= 0 ? 'text-violet-400' : 'text-red-400',
+                        item.potentialProfit >= 0 ? 'text-primary' : 'text-red-400',
                       )}>
                         {formatIQD(item.potentialProfit)}
                       </TableCell>
@@ -257,7 +257,7 @@ export function InventoryReport({ report, isLoading }: InventoryReportProps) {
                     {filteredUnits.toLocaleString()}
                   </TableCell>
                   <TableCell colSpan={2} />
-                  <TableCell className="text-right tabular-nums text-emerald-500">
+                  <TableCell className="text-right tabular-nums text-primary">
                     {formatIQD(filteredValue)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
@@ -265,7 +265,7 @@ export function InventoryReport({ report, isLoading }: InventoryReportProps) {
                   </TableCell>
                   <TableCell className={cn(
                     'text-right tabular-nums',
-                    filteredProfit >= 0 ? 'text-violet-400' : 'text-red-400',
+                    filteredProfit >= 0 ? 'text-primary' : 'text-red-400',
                   )}>
                     {formatIQD(filteredProfit)}
                   </TableCell>

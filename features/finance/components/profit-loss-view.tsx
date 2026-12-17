@@ -16,15 +16,15 @@ export function ProfitLossView() {
   const { data: sales = [], isLoading: salesLoading } = financeQueryClient.useSales()
 
   return (
-    <div className="min-h-screen bg-[#0e1117] p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="mx-auto max-w-5xl space-y-8">
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild className="text-white/40 hover:text-white">
+          <Button variant="ghost" size="icon" asChild className="text-muted-foreground hover:bg-primary/10 hover:text-primary">
             <Link href="/finance"><ArrowLeft className="h-5 w-5" /></Link>
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-white">Profit / Loss</h1>
+            <h1 className="font-display text-2xl font-semibold tracking-wide text-primary">Profit / Loss</h1>
             <p className="text-sm text-white/40">Income statement overview</p>
           </div>
         </div>
@@ -37,10 +37,10 @@ export function ProfitLossView() {
           <h2 className="text-sm font-semibold uppercase tracking-widest text-white/40">
             Sales History
           </h2>
-          <div className="rounded-xl border border-white/5 bg-[#1c2128]">
+          <div className="rounded-xl border border-border bg-card">
             <Table>
               <TableHeader>
-                <TableRow className="border-white/5">
+                <TableRow className="border-border">
                   <TableHead className="text-white/40">Receipt</TableHead>
                   <TableHead className="text-white/40">Items</TableHead>
                   <TableHead className="text-white/40">Method</TableHead>
@@ -53,9 +53,9 @@ export function ProfitLossView() {
               <TableBody>
                 {salesLoading ? (
                   Array.from({ length: 4 }).map((_, i) => (
-                    <TableRow key={i} className="border-white/5">
+                    <TableRow key={i} className="border-border">
                       {Array.from({ length: 7 }).map((__, j) => (
-                        <TableCell key={j}><div className="h-4 animate-pulse rounded bg-white/5" /></TableCell>
+                        <TableCell key={j}><div className="h-4 animate-pulse rounded bg-muted" /></TableCell>
                       ))}
                     </TableRow>
                   ))
@@ -71,7 +71,7 @@ export function ProfitLossView() {
                       ? ((sale.grossProfit / sale.subtotal) * 100).toFixed(1)
                       : '0.0'
                     return (
-                      <TableRow key={sale.id} className="border-white/5 hover:bg-white/[0.02]">
+                      <TableRow key={sale.id} className="border-border hover:bg-white/[0.02]">
                         <TableCell className="font-mono text-xs text-white/50">{sale.id.slice(0, 10)}</TableCell>
                         <TableCell>
                           <Badge variant="secondary" className="text-xs">
@@ -83,7 +83,7 @@ export function ProfitLossView() {
                             {sale.paymentMethod}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right font-mono text-sm text-emerald-400">
+                        <TableCell className="text-right font-mono text-sm text-primary">
                           {formatIQD(sale.total)}
                         </TableCell>
                         <TableCell className="text-right font-mono text-sm text-white/50">

@@ -5,5 +5,5 @@ export default function HistoryPage() {
 }
 
 export function generateMetadata() {
-  return { title: 'Global History — Andazyar Phone' }
+  return { title: 'Global History — One Corner' }
 }

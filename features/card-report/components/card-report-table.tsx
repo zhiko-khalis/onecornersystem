@@ -80,7 +80,7 @@ export function CardReportTable({ rows, isLoading }: CardReportTableProps) {
                       {row.paymentMethod}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums text-yellow-400">
+                  <TableCell className="text-right font-semibold tabular-nums text-primary">
                     {formatIQD(row.total)}
                   </TableCell>
                   <TableCell className="text-right text-sm text-muted-foreground">

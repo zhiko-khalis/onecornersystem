@@ -9,6 +9,7 @@ export interface RepairSaleItem {
 export interface CreateRepairSaleInput {
   items:         RepairSaleItem[]
   paymentMethod: 'CASH' | 'CARD'
+  userId?:       string
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -30,6 +31,7 @@ export const repairSaleDb = {
         cogs:          0,
         grossProfit:   total,
         paymentMethod: input.paymentMethod,
+        ...(input.userId ? { userId: input.userId } : {}),
         transaction: {
           create: {
             type:        'SALE',

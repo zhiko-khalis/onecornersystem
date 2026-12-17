@@ -16,7 +16,7 @@ export function CheckoutPanel({ onCheckout }: CheckoutPanelProps) {
   const isEmpty = items.length === 0
 
   return (
-    <div className="shrink-0 border-t border-white/5 p-4 space-y-3">
+    <div className="shrink-0 border-t border-border p-4 space-y-3">
       {/* Line items */}
       <div className="space-y-1.5">
         <div className="flex justify-between text-sm">
@@ -28,12 +28,12 @@ export function CheckoutPanel({ onCheckout }: CheckoutPanelProps) {
       </div>
 
       {/* Divider */}
-      <div className="h-px bg-white/5" />
+      <div className="h-px bg-muted" />
 
       {/* Total */}
       <div className="flex items-center justify-between">
         <span className="text-base font-bold text-white">Total</span>
-        <span className="text-2xl font-bold tracking-tight text-emerald-400">
+        <span className="text-2xl font-bold tracking-tight text-primary">
           {formatIQD(total)}
         </span>
       </div>
@@ -42,7 +42,7 @@ export function CheckoutPanel({ onCheckout }: CheckoutPanelProps) {
       <Button
         onClick={onCheckout}
         disabled={isEmpty}
-        className="h-12 w-full rounded-xl bg-emerald-600 text-base font-semibold text-white shadow-lg shadow-emerald-900/40 transition-all hover:bg-emerald-500 active:scale-[0.99] disabled:opacity-30"
+        className="h-12 w-full rounded-xl bg-primary text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-30"
       >
         <ShoppingBag className="mr-2 h-5 w-5" />
         Checkout

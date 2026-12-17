@@ -21,20 +21,20 @@ const TYPE_CONFIG: Record<
   SALE: {
     label:    'Product sale',
     icon:     ShoppingCart,
-    iconWrap: 'bg-blue-500/15 text-blue-400',
-    amount:   'text-emerald-400',
+    iconWrap: 'bg-primary/15 text-gold-light',
+    amount:   'text-primary',
   },
   CARD: {
     label:    'Card sale',
     icon:     CreditCard,
-    iconWrap: 'bg-amber-500/15 text-amber-400',
-    amount:   'text-emerald-400',
+    iconWrap: 'bg-primary/15 text-primary',
+    amount:   'text-primary',
   },
   REPAIR: {
     label:    'Repair',
     icon:     Wrench,
-    iconWrap: 'bg-violet-500/15 text-violet-400',
-    amount:   'text-emerald-400',
+    iconWrap: 'bg-primary/15 text-primary',
+    amount:   'text-primary',
   },
   EXPENSE: {
     label:    'Expense',
@@ -50,7 +50,7 @@ function SkeletonRow() {
       <div className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-white/10" />
       <div className="flex-1 space-y-1">
         <div className="h-3.5 w-36 animate-pulse rounded bg-white/10" />
-        <div className="h-3 w-28 animate-pulse rounded bg-white/5" />
+        <div className="h-3 w-28 animate-pulse rounded bg-muted" />
       </div>
       <div className="h-4 w-16 animate-pulse rounded bg-white/10" />
     </div>
@@ -84,7 +84,7 @@ export function DashboardRecentActivity({
   const showViewAll   = !listExpanded && hiddenCount > 0
 
   return (
-    <div className="rounded-xl border border-white/5 bg-[#1c2128] p-5">
+    <div className="rounded-xl border border-border bg-card p-5">
       <h3 className="mb-4 text-sm font-semibold text-white/70">Recent Activity</h3>
 
       {isLoading ? (
@@ -145,7 +145,7 @@ export function DashboardRecentActivity({
             <Button
               type="button"
               variant="ghost"
-              className="mt-3 w-full text-white/50 hover:bg-white/5 hover:text-white/80"
+              className="mt-3 w-full text-white/50 hover:bg-muted hover:text-white/80"
               onClick={onExpandList}
             >
               <ChevronDown className="mr-1 h-4 w-4" />

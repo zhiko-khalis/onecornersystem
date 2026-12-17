@@ -14,7 +14,7 @@ interface ProductGridProps {
 
 function SkeletonCard() {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-white/5 bg-[#1c2128] p-4">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
       <div className="h-2.5 w-16 animate-pulse rounded bg-white/10" />
       <div className="h-4 w-full animate-pulse rounded bg-white/10" />
       <div className="h-3.5 w-2/3 animate-pulse rounded bg-white/10" />
@@ -50,7 +50,7 @@ export function ProductGrid({ products, isLoading }: ProductGridProps) {
           placeholder="Search products by name, SKU or category…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border-white/10 bg-[#1c2128] pl-9 text-white placeholder:text-white/30 focus-visible:ring-emerald-500/50"
+          className="border-border bg-card pl-9 text-white placeholder:text-white/30 focus-visible:ring-primary/50"
         />
       </div>
 

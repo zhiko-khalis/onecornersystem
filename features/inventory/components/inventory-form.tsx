@@ -10,6 +10,8 @@ interface InventoryFormProps {
   values: ProductFormData
   errors: ProductFormErrors
   onChange: (field: keyof ProductFormData, value: string | number) => void
+  /** When editing an existing product, show low-stock hints. */
+  isEditing?: boolean
 }
 
 interface FormFieldProps {
@@ -28,7 +30,12 @@ function FormField({ label, error, children }: FormFieldProps) {
   )
 }
 
-export function InventoryForm({ values, errors, onChange }: InventoryFormProps) {
+export function InventoryForm({
+  values,
+  errors,
+  onChange,
+  isEditing = false,
+}: InventoryFormProps) {
   const stockStatus = getStockStatus(values.stock)
 
   return (
@@ -59,7 +66,30 @@ export function InventoryForm({ values, errors, onChange }: InventoryFormProps) 
         />
       </FormField>
 
-      <FormField label="Selling Price ($)" error={errors.price}>
+      <div className="col-span-2">
+        <FormField label="Subcategory (optional)" error={errors.subcategory}>
+          <Input
+            placeholder="e.g. Smartphones"
+            value={values.subcategory}
+            onChange={(e) => onChange('subcategory', e.target.value)}
+          />
+        </FormField>
+      </div>
+
+      <div className="col-span-2">
+        <FormField label="Cost Price ($)" error={errors.cost}>
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            value={values.cost || ''}
+            onChange={(e) => onChange('cost', parseFloat(e.target.value) || 0)}
+          />
+        </FormField>
+      </div>
+
+      <FormField label="Employee Selling Price ($)" error={errors.price}>
         <Input
           type="number"
           min="0"
@@ -70,35 +100,37 @@ export function InventoryForm({ values, errors, onChange }: InventoryFormProps) 
         />
       </FormField>
 
-      <FormField label="Cost Price ($)" error={errors.cost}>
+      <FormField label="High Employee Selling Price ($)" error={errors.highEmployeePrice}>
         <Input
           type="number"
           min="0"
           step="0.01"
           placeholder="0.00"
-          value={values.cost || ''}
-          onChange={(e) => onChange('cost', parseFloat(e.target.value) || 0)}
+          value={values.highEmployeePrice || ''}
+          onChange={(e) => onChange('highEmployeePrice', parseFloat(e.target.value) || 0)}
         />
       </FormField>
 
       <div className="col-span-2">
-        <FormField label="Stock Quantity" error={errors.stock}>
+        <FormField label="Stock Quantity (optional)" error={errors.stock}>
           <Input
             type="number"
             min="0"
-            placeholder="0"
-            value={values.stock || ''}
-            onChange={(e) => onChange('stock', parseInt(e.target.value, 10) || 0)}
+            placeholder="Leave empty or 0"
+            value={values.stock === 0 ? '' : values.stock}
+            onChange={(e) => {
+              const raw = e.target.value.trim()
+              if (raw === '') {
+                onChange('stock', 0)
+                return
+              }
+              const parsed = parseInt(raw, 10)
+              onChange('stock', Number.isNaN(parsed) ? 0 : Math.max(0, parsed))
+            }}
           />
         </FormField>
-        {stockStatus === 'OUT' && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-400">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-            Product is out of stock — customers cannot purchase it
-          </p>
-        )}
-        {stockStatus === 'LOW' && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-yellow-400">
+        {isEditing && stockStatus === 'LOW' && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-primary">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
             Stock is critically low — consider restocking soon
           </p>

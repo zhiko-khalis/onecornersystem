@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { usersDb } from '@/db/users.db'
 import { ok, badRequest, notFound, serverError } from '@/lib/api-response'
+import { hashPassword } from '@/lib/password'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,19 +19,25 @@ export async function GET(_req: Request, { params }: Context): Promise<Response>
   }
 }
 
+const ROLES = ['ADMIN', 'EMPLOYEE', 'HIGH_EMPLOYEE'] as const
+
 interface UpdateUserBody {
-  name?:     string
-  email?:    string
-  role?:     'ADMIN' | 'STAFF'
+  name?: string
+  email?: string
+  password?: string
+  role?: (typeof ROLES)[number]
   isActive?: boolean
 }
 
 function isValidUpdateBody(b: unknown): b is UpdateUserBody {
   if (typeof b !== 'object' || b === null) return false
   const o = b as Record<string, unknown>
-  if ('name'     in o && (typeof o.name  !== 'string' || o.name.trim().length  === 0)) return false
-  if ('email'    in o && (typeof o.email !== 'string' || o.email.trim().length === 0)) return false
-  if ('role'     in o && o.role     !== 'ADMIN' && o.role     !== 'STAFF')    return false
+  if ('name' in o && (typeof o.name !== 'string' || o.name.trim().length === 0)) return false
+  if ('email' in o && (typeof o.email !== 'string' || o.email.trim().length === 0)) return false
+  if ('password' in o && (typeof o.password !== 'string' || o.password.length < 6)) return false
+  if ('role' in o && (typeof o.role !== 'string' || !(ROLES as readonly string[]).includes(o.role))) {
+    return false
+  }
   if ('isActive' in o && typeof o.isActive !== 'boolean') return false
   return true
 }
@@ -45,10 +52,11 @@ export async function PUT(request: Request, { params }: Context): Promise<Respon
     if (!existing) return notFound('User not found')
 
     const updated = await usersDb.update(id, {
-      ...(body.name     !== undefined ? { name:     body.name.trim()                  } : {}),
-      ...(body.email    !== undefined ? { email:    body.email.trim().toLowerCase()   } : {}),
-      ...(body.role     !== undefined ? { role:     body.role                         } : {}),
-      ...(body.isActive !== undefined ? { isActive: body.isActive                     } : {}),
+      ...(body.name !== undefined ? { name: body.name.trim() } : {}),
+      ...(body.email !== undefined ? { email: body.email.trim().toLowerCase() } : {}),
+      ...(body.password !== undefined ? { password: hashPassword(body.password) } : {}),
+      ...(body.role !== undefined ? { role: body.role } : {}),
+      ...(body.isActive !== undefined ? { isActive: body.isActive } : {}),
     })
 
     const { password: _pw, ...safeUser } = updated

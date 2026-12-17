@@ -19,9 +19,9 @@ import type { HourlySlot, DashboardSummary } from '../types/dashboard.types'
 // ── Colour palette ─────────────────────────────────────────────────────────────
 
 const PIE_COLORS = {
-  POS:    '#3b82f6',   // blue
-  CARD:   '#eab308',   // yellow
-  REPAIR: '#8b5cf6',   // violet
+  POS:    '#f28c28',   // brand orange
+  CARD:   '#f0d77a',   // light gold
+  REPAIR: '#9a7b2d',   // dark gold
 }
 
 // ── Skeleton ───────────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ const PIE_COLORS = {
 function ChartSkeleton({ height }: { height: number }) {
   return (
     <div
-      className="animate-pulse rounded-xl bg-white/5"
+      className="animate-pulse rounded-xl bg-muted"
       style={{ height }}
     />
   )
@@ -50,8 +50,8 @@ export function HourlyRevenueChart({ data, isLoading }: HourlyChartProps) {
   const chartData   = activeHours.length > 0 ? data : []
 
   return (
-    <div className="rounded-xl border border-white/5 bg-[#1c2128] p-5">
-      <h3 className="mb-4 text-sm font-semibold text-white/70">Today&apos;s Revenue by Hour</h3>
+    <div className="rounded-xl border border-border bg-card p-5">
+      <h3 className="mb-4 text-sm font-semibold text-primary/80">Today&apos;s Revenue by Hour</h3>
       {chartData.length === 0 ? (
         <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
           No sales recorded yet today
@@ -85,9 +85,9 @@ export function HourlyRevenueChart({ data, isLoading }: HourlyChartProps) {
               tickFormatter={(v: number) => formatIQD(v)}
             />
             <Tooltip
-              contentStyle={{ background: '#1c2128', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8 }}
-              labelStyle={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}
-              itemStyle={{ fontSize: 12 }}
+              contentStyle={{ background: '#111111', border: '1px solid rgba(242,140,40,0.25)', borderRadius: 8 }}
+              labelStyle={{ color: 'rgba(246,241,228,0.7)', fontSize: 12 }}
+              itemStyle={{ fontSize: 12, color: '#f6f1e4' }}
             />
             <Area type="monotone" dataKey="pos"    stroke={PIE_COLORS.POS}    fill="url(#gPos)"    strokeWidth={2} name="POS"    />
             <Area type="monotone" dataKey="card"   stroke={PIE_COLORS.CARD}   fill="url(#gCard)"   strokeWidth={2} name="Card"   />
@@ -116,8 +116,8 @@ export function RevenueBreakdownChart({ summary, isLoading }: PieChartProps) {
   ].filter((d) => d.value > 0)
 
   return (
-    <div className="rounded-xl border border-white/5 bg-[#1c2128] p-5">
-      <h3 className="mb-4 text-sm font-semibold text-white/70">Today&apos;s Revenue Breakdown</h3>
+    <div className="rounded-xl border border-border bg-card p-5">
+      <h3 className="mb-4 text-sm font-semibold text-primary/80">Today&apos;s Revenue Breakdown</h3>
       {pieData.length === 0 ? (
         <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
           No revenue data yet today
@@ -139,10 +139,10 @@ export function RevenueBreakdownChart({ summary, isLoading }: PieChartProps) {
               ))}
             </Pie>
             <Tooltip
-              contentStyle={{ background: '#1c2128', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8 }}
+              contentStyle={{ background: '#111111', border: '1px solid rgba(242,140,40,0.25)', borderRadius: 8 }}
             />
             <Legend
-              formatter={(value) => <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>{value}</span>}
+              formatter={(value) => <span style={{ color: 'rgba(246,241,228,0.55)', fontSize: 12 }}>{value}</span>}
             />
           </PieChart>
         </ResponsiveContainer>

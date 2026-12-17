@@ -1,6 +1,7 @@
 export const API_ENDPOINTS = {
   products: {
-    list:   '/api/products',
+    list: (scope?: 'inventory') =>
+      scope === 'inventory' ? '/api/products?scope=inventory' : '/api/products',
     create: '/api/products',
     detail: (id: string) => `/api/products/${id}`,
     update: (id: string) => `/api/products/${id}`,
@@ -29,6 +30,9 @@ export const API_ENDPOINTS = {
   finance: {
     summary: (from?: string, to?: string) =>
       `/api/finance/summary${from && to ? `?from=${from}&to=${to}` : ''}`,
+  },
+  auth: {
+    login: '/api/auth/login',
   },
   users: {
     list:   '/api/users',

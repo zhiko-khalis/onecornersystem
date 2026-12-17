@@ -6,27 +6,31 @@ import type { Product, ProductFormData } from '../types/inventory.types'
 // Prisma dates are serialised as ISO strings over JSON; we restore them to Date.
 
 interface ProductDto {
-  id:        string
-  name:      string
-  sku:       string
-  price:     number
-  cost:      number
-  stock:     number
-  category:  string
-  isActive:  boolean
+  id: string
+  name: string
+  sku: string
+  price: number
+  highEmployeePrice?: number
+  cost: number
+  stock: number
+  category: string
+  subcategory?: string
+  isActive: boolean
   createdAt: string
   updatedAt: string
 }
 
 function parseProduct(dto: ProductDto): Product {
   return {
-    id:        dto.id,
-    name:      dto.name,
-    sku:       dto.sku,
-    price:     dto.price,
-    cost:      dto.cost,
-    stock:     dto.stock,
-    category:  dto.category,
+    id: dto.id,
+    name: dto.name,
+    sku: dto.sku,
+    price: dto.price,
+    highEmployeePrice: dto.highEmployeePrice ?? dto.price,
+    cost: dto.cost,
+    stock: dto.stock,
+    category: dto.category,
+    subcategory: dto.subcategory ?? '',
     createdAt: new Date(dto.createdAt),
   }
 }
@@ -35,7 +39,7 @@ function parseProduct(dto: ProductDto): Product {
 
 export const inventoryApi = {
   getProducts: async (): Promise<Product[]> => {
-    const res = await apiClient.get<ProductDto[]>(API_ENDPOINTS.products.list)
+    const res = await apiClient.get<ProductDto[]>(API_ENDPOINTS.products.list('inventory'))
     return res.data.map(parseProduct)
   },
 

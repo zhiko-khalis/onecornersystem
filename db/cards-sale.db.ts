@@ -9,6 +9,7 @@ export interface CardSaleItem {
 export interface CreateCardSaleInput {
   items:         CardSaleItem[]
   paymentMethod: 'CASH' | 'CARD'
+  userId?:       string
 }
 
 function round2(n: number): number {
@@ -33,6 +34,7 @@ export const cardsSaleDb = {
         cogs:          0,
         grossProfit:   total,
         paymentMethod: input.paymentMethod,
+        ...(input.userId ? { userId: input.userId } : {}),
         // No SaleItems — cards are not inventory products
         transaction: {
           create: {

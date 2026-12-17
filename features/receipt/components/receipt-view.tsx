@@ -78,8 +78,8 @@ export function ReceiptView({ saleId, autoPrint = false }: ReceiptViewProps) {
           {/* Footer */}
           <div className="receipt-footer mt-4 space-y-1 border-t border-dashed border-gray-300 pt-4 text-center text-xs text-gray-400">
             <p className="font-medium text-gray-500">Thank you for your purchase!</p>
-            <p>Andazyar Phone · Kabul, Afghanistan</p>
-            <p>+93 700 000 000 · andazyar@example.com</p>
+            <p>One Corner · Kabul, Afghanistan</p>
+            <p>+93 700 000 000 · contact@onecorner.com</p>
           </div>
         </div>
 

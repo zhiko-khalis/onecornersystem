@@ -50,7 +50,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="border-white/10 bg-[#161b22] sm:max-w-md">
+      <DialogContent className="border-border bg-popover sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">Add Expense</DialogTitle>
           <DialogDescription className="text-white/40">
@@ -65,7 +65,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
               placeholder="e.g. Monthly Rent"
               value={values.title}
               onChange={(e) => handleChange('title', e.target.value)}
-              className="border-white/10 bg-[#1c2128] text-white placeholder:text-white/20"
+              className="border-border bg-card text-white placeholder:text-white/20"
             />
             {errors.title && <p className="text-xs text-red-400">{errors.title}</p>}
           </div>
@@ -76,7 +76,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
               type="number" min={0} step="0.01" placeholder="0.00"
               value={values.amount || ''}
               onChange={(e) => handleChange('amount', parseFloat(e.target.value) || 0)}
-              className="border-white/10 bg-[#1c2128] text-white placeholder:text-white/20"
+              className="border-border bg-card text-white placeholder:text-white/20"
             />
             {errors.amount && <p className="text-xs text-red-400">{errors.amount}</p>}
           </div>
@@ -87,7 +87,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
               placeholder="e.g. Rent, Utilities, Staff"
               value={values.category}
               onChange={(e) => handleChange('category', e.target.value)}
-              className="border-white/10 bg-[#1c2128] text-white placeholder:text-white/20"
+              className="border-border bg-card text-white placeholder:text-white/20"
             />
           </div>
         </div>
@@ -97,7 +97,7 @@ export function ExpenseForm({ open, onClose }: ExpenseFormProps) {
             variant="outline"
             onClick={handleClose}
             disabled={createExpense.isPending}
-            className="border-white/10 text-white/60 hover:bg-white/5 hover:text-white"
+            className="border-border text-white/60 hover:bg-muted hover:text-white"
           >
             Cancel
           </Button>

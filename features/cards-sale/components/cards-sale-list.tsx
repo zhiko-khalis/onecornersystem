@@ -25,10 +25,10 @@ export function CardsSaleList({ items, onRemove }: CardsSaleListProps) {
       {items.map((item, idx) => (
         <li
           key={item.id}
-          className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 px-4 py-3 transition-colors hover:bg-white/8"
+          className="flex items-center gap-3 rounded-xl border border-border bg-muted px-4 py-3 transition-colors hover:bg-white/8"
         >
           {/* Index badge */}
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow-500/20 text-xs font-bold text-yellow-400">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
             {idx + 1}
           </span>
 
@@ -38,7 +38,7 @@ export function CardsSaleList({ items, onRemove }: CardsSaleListProps) {
           </span>
 
           {/* Price */}
-          <span className="shrink-0 font-mono text-sm font-semibold text-yellow-400">
+          <span className="shrink-0 font-mono text-sm font-semibold text-primary">
             {formatIQD(item.price)}
           </span>
 

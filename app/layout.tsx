@@ -1,22 +1,24 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Cinzel, Manrope } from 'next/font/google'
 import { Providers } from '@/components/shared/providers'
 import { Toaster } from '@/components/shared/toaster'
 import './globals.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const cinzel = Cinzel({
+  variable: '--font-cinzel',
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const manrope = Manrope({
+  variable: '--font-manrope',
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
 })
 
 export const metadata: Metadata = {
-  title: 'Andazyar Center System',
-  description: 'Mobile Shop Management System — Enterprise Dashboard',
+  title: 'One Corner',
+  description: 'Mobile Shop Management System — One Corner',
 }
 
 export default function RootLayout({
@@ -27,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#0e1117] text-white`}
+        className={`${cinzel.variable} ${manrope.variable} antialiased bg-background text-foreground`}
       >
         <Providers>
           {children}

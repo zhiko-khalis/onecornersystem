@@ -3,17 +3,20 @@ import type { User } from '@prisma/client'
 
 export type { User }
 
+export type DbUserRole = 'ADMIN' | 'EMPLOYEE' | 'HIGH_EMPLOYEE'
+
 export interface CreateUserData {
-  name:     string
-  email:    string
+  name: string
+  email: string
   password: string
-  role:     'ADMIN' | 'STAFF'
+  role: DbUserRole
 }
 
 export interface UpdateUserData {
-  name?:     string
-  email?:    string
-  role?:     'ADMIN' | 'STAFF'
+  name?: string
+  email?: string
+  password?: string
+  role?: DbUserRole
   isActive?: boolean
 }
 

@@ -55,7 +55,7 @@ export function HistorySummarySection({ summary, isLoading }: HistorySummaryProp
         value={formatIQD(summary?.totalIncome   ?? 0)}
         sub="all sales"
         icon={<TrendingUp   className="h-5 w-5 text-white" />}
-        color="border-emerald-700 bg-emerald-700/50"
+        color="border-primary bg-primary/30"
       />
       <Tile
         label="Total Expenses"
@@ -69,7 +69,7 @@ export function HistorySummarySection({ summary, isLoading }: HistorySummaryProp
         value={`${net < 0 ? '−' : ''}${formatIQD(Math.abs(net))}`}
         sub="income − expenses"
         icon={<Scale        className="h-5 w-5 text-white" />}
-        color={net >= 0 ? 'border-blue-700 bg-blue-700/50' : 'border-orange-700 bg-orange-700/50'}
+        color={net >= 0 ? 'border-gold-dark bg-gold-dark/40' : 'border-orange-700 bg-orange-700/50'}
       />
       <Tile
         label="Total Activities"

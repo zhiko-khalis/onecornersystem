@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AccessGate } from '@/features/auth'
 
 interface ProvidersProps {
   children: React.ReactNode
@@ -20,5 +21,9 @@ export function Providers({ children }: ProvidersProps) {
       }),
   )
 
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AccessGate>{children}</AccessGate>
+    </QueryClientProvider>
+  )
 }

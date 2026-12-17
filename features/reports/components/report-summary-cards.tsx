@@ -61,21 +61,21 @@ export function ReportSummaryCards({ summary, isLoading, monthLabel }: ReportSum
         value={formatIQD(summary.revenue)}
         sub={`${summary.sales} sale${summary.sales !== 1 ? 's' : ''} · ${periodLabel}`}
         icon={<TrendingUp className="h-5 w-5 text-white" />}
-        colorClass="bg-emerald-600"
+        colorClass="bg-primary"
       />
       <StatCard
         label="Monthly Sales"
         value={String(summary.sales)}
         sub={`Completed POS sales · ${periodLabel}`}
         icon={<ShoppingBag className="h-5 w-5 text-white" />}
-        colorClass="bg-blue-600"
+        colorClass="bg-primary"
       />
       <StatCard
         label="Total Products"
         value={String(summary.totalProducts)}
         sub="Active products"
         icon={<Package className="h-5 w-5 text-white" />}
-        colorClass="bg-violet-600"
+        colorClass="bg-primary"
       />
       <StatCard
         label="Low Stock Items"

@@ -7,9 +7,9 @@ import type { HistoryTypeFilter } from '../types/history.types'
 
 const TYPE_OPTIONS: { value: HistoryTypeFilter; label: string; color: string }[] = [
   { value: 'ALL',     label: 'All',     color: 'border-white/20 text-white/70' },
-  { value: 'POS',     label: 'POS',     color: 'border-blue-500/40   text-blue-400'   },
-  { value: 'CARD',    label: 'Card',    color: 'border-yellow-500/40 text-yellow-400' },
-  { value: 'REPAIR',  label: 'Repair',  color: 'border-violet-500/40 text-violet-400' },
+  { value: 'POS',     label: 'POS',     color: 'border-primary/40   text-gold-light'   },
+  { value: 'CARD',    label: 'Card',    color: 'border-primary/40 text-primary' },
+  { value: 'REPAIR',  label: 'Repair',  color: 'border-primary/40 text-primary' },
   { value: 'EXPENSE', label: 'Expense', color: 'border-red-500/40    text-red-400'    },
 ]
 
@@ -44,7 +44,7 @@ export function HistoryFilters({
               'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all',
               typeFilter === value
                 ? cn('bg-white/10', color)
-                : 'border-white/10 text-white/30 hover:border-white/20 hover:text-white/60',
+                : 'border-border text-white/30 hover:border-white/20 hover:text-white/60',
             )}
           >
             {label}
@@ -75,7 +75,7 @@ export function HistoryFilters({
           <button
             type="button"
             onClick={onClear}
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-400"
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-400"
           >
             <X className="h-3.5 w-3.5" />
             Clear

@@ -22,7 +22,7 @@ export const posQueryClient = {
   useCompleteSale: (): UseMutationResult<{ receiptId: string }, Error, SaleRecord> => {
     const qc = useQueryClient()
     return useMutation({
-      mutationFn: posApi.completeSale,
+      mutationFn: (sale) => posApi.completeSale(sale),
       onSuccess: () => {
         // Invalidate POS + Inventory product caches (stock changed)
         qc.invalidateQueries({ queryKey: QUERY_KEYS.pos.products })

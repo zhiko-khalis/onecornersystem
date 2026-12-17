@@ -11,9 +11,9 @@ import type { HistoryItem, HistoryItemType } from '../types/history.types'
 // ── Type badge ────────────────────────────────────────────────────────────────
 
 const TYPE_CONFIG: Record<HistoryItemType, { label: string; className: string }> = {
-  POS:     { label: 'POS',     className: 'border-blue-500/40   bg-blue-500/10   text-blue-400'   },
-  CARD:    { label: 'Card',    className: 'border-yellow-500/40 bg-yellow-500/10 text-yellow-400' },
-  REPAIR:  { label: 'Repair',  className: 'border-violet-500/40 bg-violet-500/10 text-violet-400' },
+  POS:     { label: 'POS',     className: 'border-primary/40   bg-primary/10   text-gold-light'   },
+  CARD:    { label: 'Card',    className: 'border-primary/40 bg-primary/10 text-primary' },
+  REPAIR:  { label: 'Repair',  className: 'border-primary/40 bg-primary/10 text-primary' },
   EXPENSE: { label: 'Expense', className: 'border-red-500/40    bg-red-500/10    text-red-400'    },
 }
 
@@ -93,7 +93,7 @@ export function HistoryTable({ items, isLoading }: HistoryTableProps) {
                   </TableCell>
                   <TableCell className={cn(
                     'text-right font-semibold tabular-nums',
-                    isExpense ? 'text-red-400' : 'text-emerald-400',
+                    isExpense ? 'text-red-400' : 'text-primary',
                   )}>
                     {isExpense ? '−' : '+'}{formatIQD(item.amount)}
                   </TableCell>

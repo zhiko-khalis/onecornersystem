@@ -17,7 +17,6 @@ export function useCardsSale() {
 
   const qc           = useQueryClient()
   const { addToast } = useToastStore()
-
   // ── Cart operations ────────────────────────────────────────────────────────
 
   const addCard = useCallback((name: string, price: number) => {

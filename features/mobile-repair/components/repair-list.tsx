@@ -25,15 +25,15 @@ export function RepairList({ items, onRemove }: RepairListProps) {
       {items.map((item, idx) => (
         <li
           key={item.id}
-          className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 px-4 py-3 transition-colors hover:bg-white/8"
+          className="flex items-center gap-3 rounded-xl border border-border bg-muted px-4 py-3 transition-colors hover:bg-white/8"
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-xs font-bold text-violet-400">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
             {idx + 1}
           </span>
           <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">
             {item.name}
           </span>
-          <span className="shrink-0 font-mono text-sm font-semibold text-violet-400">
+          <span className="shrink-0 font-mono text-sm font-semibold text-primary">
             {formatIQD(item.price)}
           </span>
           <button

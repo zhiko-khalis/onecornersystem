@@ -14,15 +14,18 @@ export function DashboardCard({ title, icon: Icon, colorClass, route }: Dashboar
     <Link href={route} className="block">
       <div
         className={cn(
-          'flex flex-col items-center justify-center gap-3 p-5',
-          'rounded-xl cursor-pointer text-white w-full aspect-square',
-          'transition-all duration-200 hover:scale-[1.04] hover:shadow-2xl',
-          'shadow-md',
+          'group relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border p-5',
+          'bg-card text-foreground transition-all duration-300',
+          'hover:-translate-y-0.5 iconic-gold-glow',
           colorClass,
         )}
       >
-        <Icon size={36} strokeWidth={1.5} className="shrink-0" />
-        <span className="text-sm font-semibold text-center leading-tight">{title}</span>
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition-colors group-hover:border-primary/60 group-hover:bg-primary/20">
+          <Icon size={26} strokeWidth={1.5} className="shrink-0" />
+        </div>
+        <span className="text-center text-sm font-semibold leading-tight text-foreground/90 group-hover:text-primary">
+          {title}
+        </span>
       </div>
     </Link>
   )

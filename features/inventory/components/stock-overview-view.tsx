@@ -56,9 +56,9 @@ export function StockOverviewView() {
         </div>
       )}
       {!isLoading && critical.length === 0 && products.length > 0 && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
-          <p className="text-sm text-emerald-300 font-medium">All products are well-stocked.</p>
+        <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 p-4">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
+          <p className="text-sm text-gold-light font-medium">All products are well-stocked.</p>
         </div>
       )}
 
@@ -92,7 +92,7 @@ export function StockOverviewView() {
                     key={p.id}
                     className={cn(
                       status === 'OUT' && 'bg-red-500/5',
-                      status === 'LOW' && 'bg-yellow-500/5',
+                      status === 'LOW' && 'bg-primary/5',
                     )}
                   >
                     <TableCell className="font-medium">{p.name}</TableCell>

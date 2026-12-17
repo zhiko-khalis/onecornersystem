@@ -3,9 +3,11 @@ export interface Product {
   name: string
   sku: string
   price: number
+  highEmployeePrice: number
   cost: number
   stock: number
   category: string
+  subcategory: string
   createdAt: Date
 }
 

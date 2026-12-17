@@ -7,17 +7,26 @@ export interface CreateProductData {
   name: string
   sku: string
   price: number
+  highEmployeePrice: number
   cost: number
   stock: number
   category: string
+  subcategory?: string
 }
 
 export type UpdateProductData = Partial<CreateProductData>
 
 export const productsDb = {
+  /** Active products only (POS, stock views). */
   findAll: (): Promise<Product[]> =>
     prisma.product.findMany({
       where: { isActive: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+
+  /** All products including inactive (inventory management). */
+  findAllIncludingInactive: (): Promise<Product[]> =>
+    prisma.product.findMany({
       orderBy: { createdAt: 'desc' },
     }),
 

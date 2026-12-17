@@ -14,6 +14,6 @@ export default async function ReceiptPage({ params, searchParams }: ReceiptPageP
 
 export function generateMetadata() {
   return {
-    title: 'Receipt — Andazyar Phone',
+    title: 'Receipt — One Corner',
   }
 }

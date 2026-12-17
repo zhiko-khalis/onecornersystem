@@ -110,21 +110,21 @@ export function InventoryReportView() {
             value={formatIQD(report.grandTotalValue)}
             sub={`${report.totalUnits.toLocaleString()} units`}
             icon={<DollarSign className="h-6 w-6 text-white" />}
-            color="border-emerald-700 bg-emerald-700/60"
+            color="border-primary bg-primary/35"
           />
           <SummaryTile
             label="Total Stock Cost"
             value={formatIQD(report.grandTotalCost)}
             sub="what you paid"
             icon={<DollarSign className="h-6 w-6 text-white" />}
-            color="border-blue-700 bg-blue-700/60"
+            color="border-gold-dark bg-gold-dark/45"
           />
           <SummaryTile
             label="Potential Profit"
             value={formatIQD(report.grandTotalProfit)}
             sub="if all stock sells"
             icon={<TrendingUp className="h-6 w-6 text-white" />}
-            color="border-violet-700 bg-violet-700/60"
+            color="border-gold-dark bg-gold-dark/45"
           />
           <SummaryTile
             label="Stock Alerts"
@@ -154,8 +154,8 @@ export function InventoryReportView() {
           className={cn(
             'flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
             lowStockOnly
-              ? 'border-yellow-500/60 bg-yellow-500/15 text-yellow-400'
-              : 'border-white/10 text-white/40 hover:border-white/20 hover:text-white/70',
+              ? 'border-primary/60 bg-primary/15 text-primary'
+              : 'border-border text-white/40 hover:border-white/20 hover:text-white/70',
           )}
         >
           <AlertTriangle className="h-3.5 w-3.5" />
@@ -171,7 +171,7 @@ export function InventoryReportView() {
                 'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
                 category === cat
                   ? 'border-white/30 bg-white/10 text-white'
-                  : 'border-white/10 text-white/40 hover:border-white/20 hover:text-white/70',
+                  : 'border-border text-white/40 hover:border-white/20 hover:text-white/70',
               )}
             >
               {cat}
@@ -217,7 +217,7 @@ export function InventoryReportView() {
                       key={item.id}
                       className={cn(
                         status === 'OUT' && 'bg-red-500/5',
-                        status === 'LOW' && 'bg-yellow-500/5',
+                        status === 'LOW' && 'bg-primary/5',
                       )}
                     >
                       <TableCell className="font-medium">{item.name}</TableCell>
@@ -230,7 +230,7 @@ export function InventoryReportView() {
                       <TableCell className="text-right tabular-nums text-muted-foreground">
                         {formatIQD(item.cost)}
                       </TableCell>
-                      <TableCell className="text-right font-semibold tabular-nums text-emerald-400">
+                      <TableCell className="text-right font-semibold tabular-nums text-primary">
                         {formatIQD(item.totalValue)}
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-muted-foreground">
@@ -238,7 +238,7 @@ export function InventoryReportView() {
                       </TableCell>
                       <TableCell className={cn(
                         'text-right font-semibold tabular-nums',
-                        item.potentialProfit >= 0 ? 'text-violet-400' : 'text-red-400',
+                        item.potentialProfit >= 0 ? 'text-primary' : 'text-red-400',
                       )}>
                         {formatIQD(item.potentialProfit)}
                       </TableCell>
@@ -253,11 +253,11 @@ export function InventoryReportView() {
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{totUnits.toLocaleString()}</TableCell>
                   <TableCell colSpan={2} />
-                  <TableCell className="text-right tabular-nums text-emerald-400">{formatIQD(totValue)}</TableCell>
+                  <TableCell className="text-right tabular-nums text-primary">{formatIQD(totValue)}</TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">{formatIQD(totCost)}</TableCell>
                   <TableCell className={cn(
                     'text-right tabular-nums',
-                    totProfit >= 0 ? 'text-violet-400' : 'text-red-400',
+                    totProfit >= 0 ? 'text-primary' : 'text-red-400',
                   )}>
                     {formatIQD(totProfit)}
                   </TableCell>

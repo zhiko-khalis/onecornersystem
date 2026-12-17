@@ -23,21 +23,21 @@ export function CardsSaleView() {
   } = useCardsSale()
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#0e1117]">
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
       {/* ── Top bar ── */}
-      <header className="flex shrink-0 items-center gap-3 border-b border-white/5 px-6 py-4">
+      <header className="flex shrink-0 items-center gap-3 border-b border-border px-6 py-4">
         <Link
           href="/"
-          className="flex items-center gap-1.5 text-sm text-white/40 transition-colors hover:text-white/70"
+          className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4" />
           Back
         </Link>
-        <div className="mx-3 h-4 w-px bg-white/10" />
-        <CreditCard className="h-5 w-5 text-yellow-400" />
+        <div className="mx-3 h-4 w-px bg-border" />
+        <CreditCard className="h-5 w-5 text-primary" />
         <div>
-          <h1 className="text-sm font-bold text-white">Sale of Cards</h1>
-          <p className="text-xs text-white/30">ANDAZYAR PHONE SYSTEM</p>
+          <h1 className="text-sm font-bold text-foreground">Sale of Cards</h1>
+          <p className="font-display text-[10px] uppercase tracking-[0.28em] text-primary">One Corner</p>
         </div>
         {items.length > 0 && (
           <button
@@ -53,7 +53,7 @@ export function CardsSaleView() {
       {/* ── Main split ── */}
       <div className="flex min-h-0 flex-1">
         {/* ── LEFT — Form ── */}
-        <div className="flex w-[40%] shrink-0 flex-col border-r border-white/5 p-6">
+        <div className="flex w-[40%] shrink-0 flex-col border-r border-border p-6">
           <h2 className="mb-6 text-xs font-semibold uppercase tracking-widest text-white/30">
             Add Card
           </h2>
@@ -70,11 +70,11 @@ export function CardsSaleView() {
 
           {/* Success banner */}
           {lastTotal !== null && (
-            <div className="mb-4 flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+            <div className="mb-4 flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
               <div>
-                <p className="text-sm font-semibold text-emerald-300">Sale recorded — {formatIQD(lastTotal)}</p>
-                <p className="text-xs text-emerald-400/60">Ready for the next sale</p>
+                <p className="text-sm font-semibold text-gold-light">Sale recorded — {formatIQD(lastTotal)}</p>
+                <p className="text-xs text-primary/60">Ready for the next sale</p>
               </div>
             </div>
           )}

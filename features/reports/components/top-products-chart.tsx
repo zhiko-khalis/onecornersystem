@@ -18,7 +18,7 @@ interface TopProductsChartProps {
   isLoading: boolean
 }
 
-const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4', '#84cc16', '#f97316']
+const COLORS = ['#f28c28', '#ffb86a', '#c46a1a', '#e07a20', '#ff9f45', '#d47820', '#ffd0a0', '#a35a14']
 
 interface TooltipPayload {
   value: number

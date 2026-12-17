@@ -14,7 +14,7 @@ export async function GET(request: Request): Promise<Response> {
 
     const [items, summary] = await Promise.all([
       historyDb.findAll({ from, to }),
-      historyDb.getSummary(),
+      historyDb.getSummary({ from, to }),
     ])
 
     return ok({ items, summary })

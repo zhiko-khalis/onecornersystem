@@ -13,6 +13,7 @@ export interface CreateSaleInput {
   }>
   paymentMethod: 'CASH' | 'CARD'
   customerId?:   string
+  userId?:       string
   /** Optional total override from cashier (e.g. negotiated price). */
   total?:        number
 }
@@ -83,6 +84,7 @@ export const salesDb = {
         grossProfit,
         paymentMethod: input.paymentMethod,
         ...(input.customerId ? { customerId: input.customerId } : {}),
+        ...(input.userId ? { userId: input.userId } : {}),
         items: {
           create: enriched.map((e) => ({
             productId: e.productId,
@@ -120,10 +122,10 @@ export const salesDb = {
     return sale as SaleWithRelations
   },
 
-  /** Returns only POS sales by default. Pass 'CARD' or 'REPAIR' to get those types. */
-  findAll: (saleType: 'POS' | 'CARD' | 'REPAIR' = 'POS') =>
+  /** Omit saleType to return every sale (POS, CARD, REPAIR). */
+  findAll: (saleType?: 'POS' | 'CARD' | 'REPAIR') =>
     prisma.sale.findMany({
-      where: { saleType },
+      where: saleType ? { saleType } : undefined,
       include: {
         items: {
           include: { product: { select: { name: true, sku: true } } },

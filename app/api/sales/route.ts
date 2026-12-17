@@ -7,7 +7,10 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const { searchParams } = new URL(request.url)
     const typeParam = searchParams.get('type')
-    const saleType: 'POS' | 'CARD' = typeParam === 'CARD' ? 'CARD' : 'POS'
+    const saleType =
+      typeParam === 'POS' || typeParam === 'CARD' || typeParam === 'REPAIR'
+        ? typeParam
+        : undefined
     const sales = await salesDb.findAll(saleType)
     return ok(sales)
   } catch (err) {
@@ -28,6 +31,7 @@ interface CreateSaleBody {
   items:         SaleItemBody[]
   paymentMethod: 'CASH' | 'CARD'
   customerId?:   string
+  userId?:       string
   total?:        number
 }
 
@@ -48,6 +52,7 @@ function isValidSaleBody(b: unknown): b is CreateSaleBody {
 
   if (o.paymentMethod !== 'CASH' && o.paymentMethod !== 'CARD') return false
   if ('customerId' in o && o.customerId !== undefined && typeof o.customerId !== 'string') return false
+  if ('userId' in o && o.userId !== undefined && typeof o.userId !== 'string') return false
   if ('total' in o && o.total !== undefined) {
     if (typeof o.total !== 'number' || o.total < 0) return false
   }
@@ -73,6 +78,7 @@ export async function POST(request: Request): Promise<Response> {
       })),
       paymentMethod: body.paymentMethod,
       customerId:    body.customerId,
+      userId:        body.userId,
       total:         body.total,
     })
 

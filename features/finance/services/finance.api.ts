@@ -34,6 +34,7 @@ interface SaleDto {
   total:         number
   cogs:          number
   grossProfit:   number
+  saleType?:     'POS' | 'CARD' | 'REPAIR'
   paymentMethod: 'CASH' | 'CARD'
   createdAt:     string
   items:         SaleItemDto[]
@@ -63,7 +64,7 @@ function parseTransaction(dto: TransactionDto): Transaction {
 function parseSale(dto: SaleDto): Sale {
   return {
     id: dto.id,
-    items: dto.items.map((item) => ({
+    items: (dto.items ?? []).map((item) => ({
       productId:   item.productId,
       productName: item.product.name,
       quantity:    item.quantity,

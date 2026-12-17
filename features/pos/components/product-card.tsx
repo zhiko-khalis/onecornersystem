@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { formatIQD } from '@/lib/currency'
 import { getStockStatus } from '@/lib/stock'
+import { getSellingPrice } from '@/lib/selling-price'
+import { useAuthStore } from '@/features/auth'
 import { useCartStore } from '../store/cart.store'
 import type { PosProduct } from '../types/pos.types'
 
@@ -14,6 +16,8 @@ interface ProductCardProps {
 }
 
 export const ProductCard = memo(function ProductCard({ product }: ProductCardProps) {
+  const role = useAuthStore((state) => state.user?.role)
+  const sellingPrice = getSellingPrice(product, role)
   const quantity = useCartStore(
     (state) => state.items.find((i) => i.productId === product.id)?.quantity ?? 0,
   )
@@ -24,8 +28,10 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
   const atMaxStock = quantity >= product.stock
 
   const handleAdd = useCallback(() => {
-    if (!isOutOfStock && !atMaxStock) addItem(product)
-  }, [product, isOutOfStock, atMaxStock, addItem])
+    if (!isOutOfStock && !atMaxStock) {
+      addItem({ ...product, price: sellingPrice })
+    }
+  }, [product, sellingPrice, isOutOfStock, atMaxStock, addItem])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -66,17 +72,17 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
       aria-disabled={isOutOfStock}
       className={cn(
         'group relative flex flex-col gap-2 rounded-xl border p-4 transition-all duration-150 select-none',
-        'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+        'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         inCart
-          ? 'border-emerald-500/50 bg-emerald-950/30 ring-1 ring-emerald-500/20'
-          : 'border-white/5 bg-[#1c2128] hover:border-white/10 hover:bg-[#22272e]',
+          ? 'border-primary/50 bg-primary/10 ring-1 ring-primary/20'
+          : 'border-border bg-card hover:border-border hover:bg-accent',
         isOutOfStock && 'cursor-not-allowed opacity-40',
         !isOutOfStock && 'active:scale-[0.98]',
       )}
     >
       {/* In-cart quantity badge */}
       {inCart && (
-        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-white shadow">
+        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow">
           {quantity}
         </span>
       )}
@@ -95,7 +101,7 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
       <div className="mt-auto flex flex-col gap-1.5 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-2">
         <div className="order-1 min-[900px]:order-2 min-[900px]:shrink-0">{stockBadge}</div>
         <span className="order-2 text-base font-bold text-white min-[900px]:order-1 min-[900px]:min-w-0">
-          {formatIQD(product.price)}
+          {formatIQD(sellingPrice)}
         </span>
       </div>
 
@@ -108,7 +114,7 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
           )}
         >
           {inCart ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-primary" />
           ) : (
             <Plus className="h-4 w-4 text-white/40" />
           )}
