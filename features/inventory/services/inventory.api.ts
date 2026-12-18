@@ -11,6 +11,7 @@ interface ProductDto {
   sku: string
   price: number
   highEmployeePrice?: number
+  minPrice?: number
   cost: number
   stock: number
   category: string
@@ -27,6 +28,7 @@ function parseProduct(dto: ProductDto): Product {
     sku: dto.sku,
     price: dto.price,
     highEmployeePrice: dto.highEmployeePrice ?? dto.price,
+    minPrice: dto.minPrice && dto.minPrice > 0 ? dto.minPrice : dto.cost,
     cost: dto.cost,
     stock: dto.stock,
     category: dto.category,

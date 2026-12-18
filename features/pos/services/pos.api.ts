@@ -8,6 +8,7 @@ interface ProductDto {
   sku: string
   price: number
   highEmployeePrice?: number
+  minPrice?: number
   cost: number
   stock: number
   category: string
@@ -26,6 +27,7 @@ export const posApi = {
       sku: p.sku,
       price: p.price,
       highEmployeePrice: p.highEmployeePrice ?? p.price,
+      minPrice: p.minPrice && p.minPrice > 0 ? p.minPrice : p.cost,
       cost: p.cost,
       stock: p.stock,
       category: p.category,

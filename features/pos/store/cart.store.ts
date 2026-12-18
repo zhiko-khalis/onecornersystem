@@ -38,6 +38,7 @@ export const useCartStore = create<CartStore>((set) => ({
             productId: product.id,
             name: product.name,
             price: product.price,
+            minPrice: product.minPrice,
             quantity: 1,
             stock: product.stock,
           },

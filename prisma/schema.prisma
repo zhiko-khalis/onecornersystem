@@ -65,6 +65,7 @@ model Product {
   sku       String   @unique
   price              Float  /// Employee / Admin selling price
   highEmployeePrice Float  @default(0) /// High Employee selling price
+  minPrice           Float  @default(0) /// Admin-set minimum selling price
   cost               Float  /// Purchase cost (used to calculate gross profit)
   stock              Int    @default(0)
   category           String

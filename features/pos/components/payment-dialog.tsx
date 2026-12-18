@@ -241,30 +241,41 @@ export function PaymentDialog({ open, onClose }: PaymentDialogProps) {
               </div>
               <div className="space-y-2">
                 {items.map((item) => (
-                  <div
-                    key={item.productId}
-                    className="grid items-center gap-2"
-                    style={{ gridTemplateColumns: '1fr auto 140px' }}
-                  >
-                    <span className="truncate text-sm text-white" title={item.name}>
-                      {item.name}
-                    </span>
-                    <span className="whitespace-nowrap text-xs text-white/40">
-                      ×{item.quantity}
-                    </span>
-                    <div className="relative">
-                      <Input
-                        type="number"
-                        min={0}
-                        step="1"
-                        value={itemPriceInputs[item.productId] ?? String(item.price)}
-                        onChange={(e) => handleItemPriceChange(item.productId, e.target.value)}
-                        className="h-8 border-border bg-popover pr-12 text-right text-sm text-white focus-visible:border-primary/50 focus-visible:ring-primary/30"
-                      />
-                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-white/30">
-                        IQD
+                  <div key={item.productId} className="flex flex-col gap-0.5">
+                    <div
+                      className="grid items-center gap-2"
+                      style={{ gridTemplateColumns: '1fr auto 140px' }}
+                    >
+                      <span className="truncate text-sm text-white" title={item.name}>
+                        {item.name}
                       </span>
+                      <span className="whitespace-nowrap text-xs text-white/40">
+                        ×{item.quantity}
+                      </span>
+                      <div className="relative">
+                        <Input
+                          type="number"
+                          min={0}
+                          step="1"
+                          value={itemPriceInputs[item.productId] ?? String(item.price)}
+                          onChange={(e) => handleItemPriceChange(item.productId, e.target.value)}
+                          className="h-8 border-border bg-popover pr-12 text-right text-sm text-white focus-visible:border-primary/50 focus-visible:ring-primary/30"
+                        />
+                        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-white/30">
+                          IQD
+                        </span>
+                      </div>
                     </div>
+                    {item.minPrice > 0 && (
+                      <p
+                        className={cn(
+                          'text-[10px]',
+                          item.price < item.minPrice ? 'text-primary' : 'text-white/40',
+                        )}
+                      >
+                        Minimum price to sell: {formatIQD(item.minPrice)}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

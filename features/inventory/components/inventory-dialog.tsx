@@ -19,6 +19,7 @@ const EMPTY_FORM: ProductFormData = {
   sku: '',
   price: 0,
   highEmployeePrice: 0,
+  minPrice: 0,
   cost: 0,
   stock: 0,
   category: '',
@@ -34,6 +35,7 @@ function validateForm(values: ProductFormData): ProductFormErrors {
   if (values.highEmployeePrice <= 0) {
     errors.highEmployeePrice = 'High Employee price must be greater than 0'
   }
+  if (values.minPrice <= 0) errors.minPrice = 'Minimum price must be greater than 0'
   if (values.cost <= 0) errors.cost = 'Cost must be greater than 0'
   if (values.stock < 0) errors.stock = 'Stock cannot be negative'
   return errors
@@ -67,6 +69,7 @@ export function InventoryDialog({
               sku: product.sku,
               price: product.price,
               highEmployeePrice: product.highEmployeePrice,
+              minPrice: product.minPrice,
               cost: product.cost,
               stock: product.stock,
               category: product.category,

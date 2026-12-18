@@ -23,6 +23,7 @@ interface UpdateProductBody {
   sku?: string
   price?: number
   highEmployeePrice?: number
+  minPrice?: number
   cost?: number
   stock?: number
   category?: string
@@ -42,6 +43,7 @@ function isValidUpdateBody(b: unknown): b is UpdateProductBody {
   if ('highEmployeePrice' in o && (typeof o.highEmployeePrice !== 'number' || o.highEmployeePrice < 0)) {
     return false
   }
+  if ('minPrice' in o && (typeof o.minPrice !== 'number' || o.minPrice < 0)) return false
   if ('cost' in o && (typeof o.cost !== 'number' || o.cost < 0)) return false
   if ('stock' in o && (typeof o.stock !== 'number' || o.stock < 0)) return false
   return true
@@ -68,6 +70,7 @@ export async function PUT(request: Request, { params }: Context): Promise<Respon
       ...(body.highEmployeePrice !== undefined
         ? { highEmployeePrice: body.highEmployeePrice }
         : {}),
+      ...(body.minPrice !== undefined ? { minPrice: body.minPrice } : {}),
       ...(body.cost !== undefined ? { cost: body.cost } : {}),
       ...(body.stock !== undefined ? { stock: body.stock } : {}),
     })

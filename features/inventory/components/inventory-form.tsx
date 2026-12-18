@@ -89,6 +89,19 @@ export function InventoryForm({
         </FormField>
       </div>
 
+      <div className="col-span-2">
+        <FormField label="Minimum Selling Price ($)" error={errors.minPrice}>
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            value={values.minPrice || ''}
+            onChange={(e) => onChange('minPrice', parseFloat(e.target.value) || 0)}
+          />
+        </FormField>
+      </div>
+
       <FormField label="Employee Selling Price ($)" error={errors.price}>
         <Input
           type="number"
@@ -98,6 +111,9 @@ export function InventoryForm({
           value={values.price || ''}
           onChange={(e) => onChange('price', parseFloat(e.target.value) || 0)}
         />
+        {values.minPrice > 0 && values.price > 0 && values.price < values.minPrice && (
+          <p className="text-xs text-primary">Below minimum selling price</p>
+        )}
       </FormField>
 
       <FormField label="High Employee Selling Price ($)" error={errors.highEmployeePrice}>
@@ -109,6 +125,11 @@ export function InventoryForm({
           value={values.highEmployeePrice || ''}
           onChange={(e) => onChange('highEmployeePrice', parseFloat(e.target.value) || 0)}
         />
+        {values.minPrice > 0 &&
+          values.highEmployeePrice > 0 &&
+          values.highEmployeePrice < values.minPrice && (
+            <p className="text-xs text-primary">Below minimum selling price</p>
+          )}
       </FormField>
 
       <div className="col-span-2">

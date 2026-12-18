@@ -25,7 +25,7 @@ interface InventoryTableProps {
 function SkeletonRow() {
   return (
     <TableRow>
-      {Array.from({ length: 9 }).map((_, i) => (
+      {Array.from({ length: 10 }).map((_, i) => (
         <TableCell key={i}>
           <div className="h-4 w-full animate-pulse rounded bg-muted" />
         </TableCell>
@@ -46,6 +46,7 @@ export function InventoryTable({ products, isLoading, onEdit, onDelete }: Invent
             <TableHead>Subcategory</TableHead>
             <TableHead className="text-right">Employee $</TableHead>
             <TableHead className="text-right">High Emp. $</TableHead>
+            <TableHead className="text-right">Min $</TableHead>
             <TableHead className="text-right">Cost</TableHead>
             <TableHead>Stock Status</TableHead>
             <TableHead className="w-[60px]" />
@@ -56,7 +57,7 @@ export function InventoryTable({ products, isLoading, onEdit, onDelete }: Invent
             Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
           ) : products.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={9} className="py-16 text-center">
+              <TableCell colSpan={10} className="py-16 text-center">
                 <div className="flex flex-col items-center gap-2 text-muted-foreground">
                   <PackageOpen className="h-10 w-10 opacity-40" />
                   <p className="text-sm">No products found</p>
@@ -78,6 +79,7 @@ export function InventoryTable({ products, isLoading, onEdit, onDelete }: Invent
                 </TableCell>
                 <TableCell className="text-right">{formatIQD(product.price)}</TableCell>
                 <TableCell className="text-right">{formatIQD(product.highEmployeePrice)}</TableCell>
+                <TableCell className="text-right">{formatIQD(product.minPrice)}</TableCell>
                 <TableCell className="text-right text-muted-foreground">
                   {formatIQD(product.cost)}
                 </TableCell>

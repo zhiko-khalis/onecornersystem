@@ -24,6 +24,7 @@ interface CreateProductBody {
   sku: string
   price: number
   highEmployeePrice: number
+  minPrice: number
   cost: number
   stock?: number
   category: string
@@ -45,6 +46,8 @@ function isValidCreateBody(b: unknown): b is CreateProductBody {
     o.price > 0 &&
     typeof o.highEmployeePrice === 'number' &&
     o.highEmployeePrice > 0 &&
+    typeof o.minPrice === 'number' &&
+    o.minPrice > 0 &&
     typeof o.cost === 'number' &&
     o.cost >= 0 &&
     stockOk &&
@@ -60,7 +63,7 @@ export async function POST(request: Request): Promise<Response> {
 
     if (!isValidCreateBody(body)) {
       return badRequest(
-        'Required: name, sku, price, highEmployeePrice, cost, category; stock and subcategory optional',
+        'Required: name, sku, price, highEmployeePrice, minPrice, cost, category; stock and subcategory optional',
       )
     }
 
@@ -69,6 +72,7 @@ export async function POST(request: Request): Promise<Response> {
       sku: body.sku.trim().toUpperCase(),
       price: body.price,
       highEmployeePrice: body.highEmployeePrice,
+      minPrice: body.minPrice,
       cost: body.cost,
       stock: body.stock ?? 0,
       category: body.category.trim(),

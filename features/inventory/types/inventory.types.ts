@@ -4,6 +4,7 @@ export interface Product {
   sku: string
   price: number
   highEmployeePrice: number
+  minPrice: number
   cost: number
   stock: number
   category: string

@@ -4,6 +4,7 @@ export interface PosProduct {
   sku: string
   price: number
   highEmployeePrice: number
+  minPrice: number
   cost: number
   stock: number
   category: string
@@ -13,6 +14,7 @@ export interface CartItem {
   productId: string
   name: string
   price: number
+  minPrice: number
   quantity: number
   stock: number
 }
