@@ -4,10 +4,19 @@
  * To switch currencies in the future, change only this file.
  */
 
+import type { MoneyCurrency } from './money'
+
 const IQD_FORMATTER = new Intl.NumberFormat('en-IQ', {
   style:                 'currency',
   currency:              'IQD',
   maximumFractionDigits: 0,
+})
+
+const USD_FORMATTER = new Intl.NumberFormat('en-US', {
+  style:                 'currency',
+  currency:              'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 })
 
 /**
@@ -16,6 +25,22 @@ const IQD_FORMATTER = new Intl.NumberFormat('en-IQ', {
  */
 export function formatIQD(amount: number): string {
   return IQD_FORMATTER.format(Math.round(amount))
+}
+
+/**
+ * Format a number as US Dollars.
+ * @example formatUSD(1500.5) → "$1,500.50"
+ */
+export function formatUSD(amount: number): string {
+  return USD_FORMATTER.format(amount)
+}
+
+/**
+ * Format an amount in the given company/supplier currency.
+ * IQD and USD are never mixed into one figure.
+ */
+export function formatMoney(amount: number, currency: MoneyCurrency): string {
+  return currency === 'USD' ? formatUSD(amount) : formatIQD(amount)
 }
 
 /**

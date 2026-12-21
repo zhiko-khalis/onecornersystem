@@ -17,6 +17,7 @@ export type AppModule =
   | 'inventory-report'
   | 'users'
   | 'high-employees'
+  | 'companies'
 
 /** Fixed Employee / High Employee access. */
 export const EMPLOYEE_MODULES = [
@@ -51,6 +52,7 @@ const ALL_MODULES: readonly AppModule[] = [
   'inventory-report',
   'users',
   'high-employees',
+  'companies',
 ] as const
 
 export const ROLE_MODULES: Record<UserRole, readonly AppModule[]> = {
@@ -79,6 +81,7 @@ const MODULE_ROUTES: { module: AppModule; prefixes: string[] }[] = [
   { module: 'inventory-report', prefixes: ['/inventory/report'] },
   { module: 'users', prefixes: ['/settings/users'] },
   { module: 'high-employees', prefixes: ['/settings/high-employees'] },
+  { module: 'companies', prefixes: ['/companies'] },
   { module: 'main-dashboard', prefixes: ['/dashboard'] },
 ]
 

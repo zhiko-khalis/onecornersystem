@@ -55,6 +55,25 @@ export const API_ENDPOINTS = {
   history: {
     data: '/api/history',
   },
+  companies: {
+    list: (from?: string, to?: string) =>
+      `/api/companies${from && to ? `?from=${from}&to=${to}` : ''}`,
+    create: '/api/companies',
+    summary: (from?: string, to?: string) =>
+      `/api/companies/summary${from && to ? `?from=${from}&to=${to}` : ''}`,
+    report: (query?: string) => `/api/companies/report${query ? `?${query}` : ''}`,
+    detail: (id: string) => `/api/companies/${id}`,
+    update: (id: string) => `/api/companies/${id}`,
+    delete: (id: string) => `/api/companies/${id}`,
+    purchases: (id: string) => `/api/companies/${id}/purchases`,
+    payments: (id: string) => `/api/companies/${id}/payments`,
+    ledger: (id: string, currency: string) =>
+      `/api/companies/${id}/ledger?currency=${currency}`,
+    cancelPurchase: (companyId: string, purchaseId: string) =>
+      `/api/companies/${companyId}/purchases/${purchaseId}/cancel`,
+    cancelPayment: (companyId: string, paymentId: string) =>
+      `/api/companies/${companyId}/payments/${paymentId}/cancel`,
+  },
   dashboard: {
     today: '/api/dashboard',
   },

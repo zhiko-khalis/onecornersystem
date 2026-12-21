@@ -75,6 +75,7 @@ model Product {
   updatedAt   DateTime @updatedAt
 
   saleItems SaleItem[]
+  companyPurchaseItems CompanyPurchaseItem[]
 
   @@index([sku])
   @@index([category])
@@ -188,4 +189,150 @@ model Expense {
   @@index([createdAt])
   @@index([category])
   @@map("expenses")
+}
+
+// ─── Companies (suppliers) ───────────────────────────────────────────────────
+
+enum MoneyCurrency {
+  IQD
+  USD
+}
+
+enum PurchasePaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+enum RecordStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum SupplierPaymentMethod {
+  CASH
+  BANK_TRANSFER
+  OTHER
+}
+
+/// Supplier / vendor from which the shop buys inventory on credit or cash.
+model Company {
+  id                  String   @id @default(uuid())
+  name                String
+  phone               String?
+  address             String?
+  contactPerson       String?
+  notes               String?
+  openingBalanceIqd   Float    @default(0)
+  openingBalanceUsd   Float    @default(0)
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  purchases CompanyPurchase[]
+  payments  CompanyPayment[]
+
+  @@index([name])
+  @@index([isActive])
+  @@index([createdAt])
+  @@map("companies")
+}
+
+/// Credit (or recorded) purchase from a company. Never permanently deleted.
+model CompanyPurchase {
+  id             String                @id @default(uuid())
+  invoiceNumber  String
+  purchaseDate   DateTime
+  currency       MoneyCurrency
+  totalAmount    Float
+  paidAmount     Float                 @default(0)
+  paymentStatus  PurchasePaymentStatus @default(UNPAID)
+  notes          String?
+  status         RecordStatus          @default(ACTIVE)
+  cancelledAt    DateTime?
+  cancelReason   String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  items       CompanyPurchaseItem[]
+  allocations CompanyPaymentAllocation[]
+
+  @@unique([companyId, invoiceNumber])
+  @@index([companyId])
+  @@index([purchaseDate])
+  @@index([status])
+  @@index([currency])
+  @@index([paymentStatus])
+  @@map("company_purchases")
+}
+
+/// Line item on a company purchase. Quantity is applied to product stock.
+model CompanyPurchaseItem {
+  id          String @id @default(uuid())
+  quantity    Int
+  unitPrice   Float
+  lineTotal   Float
+  productName String
+  productSku  String
+
+  purchaseId String
+  purchase   CompanyPurchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([purchaseId])
+  @@index([productId])
+  @@map("company_purchase_items")
+}
+
+/// Payment (or advance) made to a company. Never permanently deleted.
+model CompanyPayment {
+  id              String                @id @default(uuid())
+  paymentDate     DateTime
+  amount          Float
+  allocatedAmount Float                 @default(0)
+  advanceAmount   Float                 @default(0)
+  currency        MoneyCurrency
+  method          SupplierPaymentMethod @default(CASH)
+  referenceNumber String?
+  notes           String?
+  status          RecordStatus          @default(ACTIVE)
+  cancelledAt     DateTime?
+  cancelReason    String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  allocations CompanyPaymentAllocation[]
+
+  @@unique([companyId, referenceNumber])
+  @@index([companyId])
+  @@index([paymentDate])
+  @@index([status])
+  @@index([currency])
+  @@map("company_payments")
+}
+
+/// Links a payment (or part of it) to a specific purchase.
+model CompanyPaymentAllocation {
+  id        String   @id @default(uuid())
+  amount    Float
+  createdAt DateTime @default(now())
+
+  paymentId String
+  payment   CompanyPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  purchaseId String
+  purchase   CompanyPurchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, purchaseId])
+  @@index([paymentId])
+  @@index([purchaseId])
+  @@map("company_payment_allocations")
 }

@@ -7,11 +7,11 @@ import {
   History,
   DollarSign,
   Receipt,
-  UserCog,
   LayoutDashboard,
   ClipboardList,
   Wrench,
   FileText,
+  Building2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -91,6 +91,13 @@ export const dashboardItems: DashboardItem[] = [
     route: '/finance',
   },
   {
+    id: 'companies',
+    title: 'Companies',
+    icon: Building2,
+    colorClass: tile,
+    route: '/companies',
+  },
+  {
     id: 'history',
     title: 'History',
     icon: History,
@@ -117,19 +124,5 @@ export const dashboardItems: DashboardItem[] = [
     icon: ClipboardList,
     colorClass: tile,
     route: '/inventory/report',
-  },
-  {
-    id: 'users',
-    title: 'Employee',
-    icon: UserCog,
-    colorClass: tile,
-    route: '/settings/users',
-  },
-  {
-    id: 'high-employees',
-    title: 'High Employee',
-    icon: UserCog,
-    colorClass: tile,
-    route: '/settings/high-employees',
   },
 ]

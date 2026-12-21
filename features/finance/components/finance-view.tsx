@@ -58,11 +58,12 @@ export function FinanceView() {
         </div>
 
         {/* Quick links */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: 'Expenses',   href: '/expenses',    color: 'bg-red-500/10   border-red-500/20   text-red-400' },
             { label: 'Profit / Loss', href: '/profit-loss', color: 'bg-primary/10 border-primary/20 text-primary' },
             { label: 'Point of Sale', href: '/pos',      color: 'bg-primary/10 border-primary/20 text-primary' },
+            { label: 'Companies', href: '/companies', color: 'bg-primary/10 border-primary/20 text-primary' },
           ].map((item) => (
             <Link
               key={item.href}
