@@ -76,7 +76,7 @@ export function CompaniesTable({ companies, isLoading, onEdit, onDelete }: Compa
                   <DualAmount {...totalsPair(company.totals, 'payments')} />
                 </TableCell>
                 <TableCell>
-                  <DualAmount {...totalsPair(company.totals, 'remaining')} />
+                  <DualAmount {...totalsPair(company.totals, 'outstanding')} />
                 </TableCell>
                 <TableCell>
                   <CompanyStatusBadge status={company.status} />

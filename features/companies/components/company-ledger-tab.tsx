@@ -15,9 +15,11 @@ import { cn } from '@/lib/utils'
 const TYPE_LABEL: Record<LedgerEntryType, string> = {
   OPENING_BALANCE: 'Opening',
   PURCHASE: 'Purchase',
+  PURCHASE_RETURN: 'Purchase Return',
   PAYMENT: 'Payment',
   ADVANCE: 'Advance / Credit',
   CANCELLED_PURCHASE: 'Cancelled Purchase',
+  CANCELLED_PURCHASE_RETURN: 'Cancelled Purchase Return',
   CANCELLED_PAYMENT: 'Cancelled Payment',
 }
 
@@ -49,7 +51,7 @@ export function CompanyLedgerTab({ companyId, currency, onCurrency }: CompanyLed
           </button>
         ))}
       </div>
-      <div className="rounded-xl border border-border bg-card">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -89,7 +91,13 @@ export function CompanyLedgerTab({ companyId, currency, onCurrency }: CompanyLed
                     {new Date(entry.date).toLocaleDateString('en-US', { dateStyle: 'medium' })}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={entry.type.includes('PAYMENT') || entry.type === 'ADVANCE' ? 'success' : 'secondary'}>
+                    <Badge variant={
+                      entry.type.includes('PAYMENT') ||
+                      entry.type === 'ADVANCE' ||
+                      entry.type.includes('PURCHASE_RETURN')
+                        ? 'success'
+                        : 'secondary'
+                    }>
                       {TYPE_LABEL[entry.type]}
                     </Badge>
                   </TableCell>

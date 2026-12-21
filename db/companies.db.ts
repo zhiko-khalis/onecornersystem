@@ -53,8 +53,8 @@ export interface CompanyRow {
 
 export interface CompaniesDashboardSummary {
   companyCount: number
-  iqd: { purchases: number; payments: number; outstanding: number }
-  usd: { purchases: number; payments: number; outstanding: number }
+  iqd: { purchases: number; returns: number; payments: number; outstanding: number }
+  usd: { purchases: number; returns: number; payments: number; outstanding: number }
 }
 
 type PurchaseSlice = {
@@ -70,6 +70,14 @@ type PaymentSlice = {
   currency: MoneyCurrency
   amount: number
   paymentDate: Date
+  status: 'ACTIVE' | 'CANCELLED'
+}
+
+type ReturnSlice = {
+  companyId: string
+  currency: MoneyCurrency
+  totalAmount: number
+  returnDate: Date
   status: 'ACTIVE' | 'CANCELLED'
 }
 
@@ -89,14 +97,16 @@ function buildRow(
   },
   purchases: PurchaseSlice[],
   payments: PaymentSlice[],
+  returns: ReturnSlice[],
 ): CompanyRow {
   const totals = computeDualTotals(
     company.openingBalanceIqd,
     company.openingBalanceUsd,
     purchases,
     payments,
+    returns,
   )
-  const hasFinancialHistory = purchases.length > 0 || payments.length > 0
+  const hasFinancialHistory = purchases.length > 0 || payments.length > 0 || returns.length > 0
   return {
     ...company,
     totals,
@@ -109,7 +119,7 @@ export const companiesDb = {
   findAll: async (filters: CompanyListFilters = {}): Promise<CompanyRow[]> => {
     const dateFilter = getOptionalPrismaDateFilter(filters.from, filters.to)
 
-    const [companies, purchases, payments] = await Promise.all([
+    const [companies, purchases, payments, returns] = await Promise.all([
       prisma.company.findMany({ orderBy: { name: 'asc' } }),
       prisma.companyPurchase.findMany({
         select: {
@@ -126,6 +136,15 @@ export const companiesDb = {
           currency: true,
           amount: true,
           paymentDate: true,
+          status: true,
+        },
+      }),
+      prisma.purchaseReturn.findMany({
+        select: {
+          companyId: true,
+          currency: true,
+          totalAmount: true,
+          returnDate: true,
           status: true,
         },
       }),
@@ -150,10 +169,18 @@ export const companiesDb = {
       paymentsByCompany.set(row.companyId, list)
     }
 
+    const returnsByCompany = new Map<string, ReturnSlice[]>()
+    for (const row of returns) {
+      const list = returnsByCompany.get(row.companyId) ?? []
+      list.push(row)
+      returnsByCompany.set(row.companyId, list)
+    }
+
     return companies.map((company) => {
       const companyPurchases = purchasesByCompany.get(company.id) ?? []
       const companyPayments = paymentsByCompany.get(company.id) ?? []
-      const row = buildRow(company, companyPurchases, companyPayments)
+      const companyReturns = returnsByCompany.get(company.id) ?? []
+      const row = buildRow(company, companyPurchases, companyPayments, companyReturns)
 
       if (!dateFilter) return row
 
@@ -162,6 +189,7 @@ export const companiesDb = {
         company.openingBalanceUsd,
         companyPurchases.filter((item) => inRange(item.purchaseDate)),
         companyPayments.filter((item) => inRange(item.paymentDate)),
+        companyReturns.filter((item) => inRange(item.returnDate)),
       )
 
       return {
@@ -171,15 +199,19 @@ export const companiesDb = {
             ...row.totals.iqd,
             purchases: period.iqd.purchases,
             payments: period.iqd.payments,
+            returns: period.iqd.returns,
             lastPurchaseAt: period.iqd.lastPurchaseAt,
             lastPaymentAt: period.iqd.lastPaymentAt,
+            lastReturnAt: period.iqd.lastReturnAt,
           },
           usd: {
             ...row.totals.usd,
             purchases: period.usd.purchases,
             payments: period.usd.payments,
+            returns: period.usd.returns,
             lastPurchaseAt: period.usd.lastPurchaseAt,
             lastPaymentAt: period.usd.lastPaymentAt,
+            lastReturnAt: period.usd.lastReturnAt,
           },
         },
       }
@@ -190,7 +222,7 @@ export const companiesDb = {
     const company = await prisma.company.findUnique({ where: { id } })
     if (!company) return null
 
-    const [purchases, payments] = await Promise.all([
+    const [purchases, payments, returns] = await Promise.all([
       prisma.companyPurchase.findMany({
         where: { companyId: id },
         select: {
@@ -211,30 +243,42 @@ export const companiesDb = {
           status: true,
         },
       }),
+      prisma.purchaseReturn.findMany({
+        where: { companyId: id },
+        select: {
+          companyId: true,
+          currency: true,
+          totalAmount: true,
+          returnDate: true,
+          status: true,
+        },
+      }),
     ])
 
-    return buildRow(company, purchases, payments)
+    return buildRow(company, purchases, payments, returns)
   },
 
   getSummary: async (filters: CompanyListFilters = {}): Promise<CompaniesDashboardSummary> => {
     const rows = await companiesDb.findAll(filters)
     const summary: CompaniesDashboardSummary = {
       companyCount: rows.length,
-      iqd: { purchases: 0, payments: 0, outstanding: 0 },
-      usd: { purchases: 0, payments: 0, outstanding: 0 },
+      iqd: { purchases: 0, returns: 0, payments: 0, outstanding: 0 },
+      usd: { purchases: 0, returns: 0, payments: 0, outstanding: 0 },
     }
 
     for (const row of rows) {
       summary.iqd.purchases = roundMoney(summary.iqd.purchases + row.totals.iqd.purchases, 'IQD')
+      summary.iqd.returns = roundMoney(summary.iqd.returns + row.totals.iqd.returns, 'IQD')
       summary.iqd.payments = roundMoney(summary.iqd.payments + row.totals.iqd.payments, 'IQD')
       summary.iqd.outstanding = roundMoney(
-        summary.iqd.outstanding + row.totals.iqd.remaining,
+        summary.iqd.outstanding + row.totals.iqd.outstanding,
         'IQD',
       )
       summary.usd.purchases = roundMoney(summary.usd.purchases + row.totals.usd.purchases, 'USD')
+      summary.usd.returns = roundMoney(summary.usd.returns + row.totals.usd.returns, 'USD')
       summary.usd.payments = roundMoney(summary.usd.payments + row.totals.usd.payments, 'USD')
       summary.usd.outstanding = roundMoney(
-        summary.usd.outstanding + row.totals.usd.remaining,
+        summary.usd.outstanding + row.totals.usd.outstanding,
         'USD',
       )
     }
@@ -254,7 +298,7 @@ export const companiesDb = {
         openingBalanceUsd: roundMoney(data.openingBalanceUsd ?? 0, 'USD'),
       },
     })
-    return buildRow(created, [], [])
+    return buildRow(created, [], [], [])
   },
 
   update: async (id: string, data: UpdateCompanyData): Promise<CompanyRow> => {
@@ -267,7 +311,7 @@ export const companiesDb = {
       (data.openingBalanceUsd !== undefined &&
         data.openingBalanceUsd !== existing.openingBalanceUsd)
     if (openingChanged && existing.hasFinancialHistory) {
-      throw new Error('Opening balance cannot be changed after purchases or payments exist')
+      throw new Error('Opening balance cannot be changed after purchases, payments, or returns exist')
     }
 
     await prisma.company.update({
@@ -296,7 +340,7 @@ export const companiesDb = {
     const existing = await companiesDb.findById(id)
     if (!existing) throw new Error('Company not found')
     if (existing.hasFinancialHistory) {
-      throw new Error('Cannot delete a company with purchase or payment history')
+      throw new Error('Cannot delete a company with purchase, payment, or return history')
     }
 
     await prisma.company.delete({ where: { id } })

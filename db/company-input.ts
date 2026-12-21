@@ -178,3 +178,64 @@ export function parsePaymentBody(body: unknown): ParsedPaymentBody | null {
     allowAdvance: o.allowAdvance === true,
   }
 }
+
+export type PurchaseReturnReason = 'DAMAGED' | 'INCORRECT' | 'EXPIRED' | 'OTHER'
+
+const RETURN_REASONS: readonly PurchaseReturnReason[] = [
+  'DAMAGED',
+  'INCORRECT',
+  'EXPIRED',
+  'OTHER',
+]
+
+export function requiredReturnReason(value: unknown): PurchaseReturnReason | null {
+  return typeof value === 'string' && RETURN_REASONS.includes(value as PurchaseReturnReason)
+    ? (value as PurchaseReturnReason)
+    : null
+}
+
+export interface ParsedReturnItem {
+  purchaseItemId: string
+  quantity: number
+}
+
+export interface ParsedReturnBody {
+  purchaseId: string
+  returnDate: Date
+  reason: PurchaseReturnReason
+  notes?: string
+  items: ParsedReturnItem[]
+}
+
+export function parseReturnBody(body: unknown): ParsedReturnBody | null {
+  const o = asRecord(body)
+  if (!o) return null
+  const purchaseId = requiredString(o.purchaseId)
+  const returnDate = requiredDate(o.returnDate)
+  const reason = requiredReturnReason(o.reason)
+  if (!purchaseId || !returnDate || !reason) return null
+  if (!Array.isArray(o.items) || o.items.length === 0) return null
+
+  const items: ParsedReturnItem[] = []
+  for (const raw of o.items) {
+    const item = asRecord(raw)
+    if (!item) return null
+    const purchaseItemId = requiredString(item.purchaseItemId)
+    const quantity = requiredPositiveInt(item.quantity)
+    if (!purchaseItemId || quantity === null) return null
+    items.push({ purchaseItemId, quantity })
+  }
+
+  return {
+    purchaseId,
+    returnDate,
+    reason,
+    notes: optionalString(o.notes),
+    items,
+  }
+}
+
+export function parseRecordStatus(value: unknown): 'ACTIVE' | 'CANCELLED' | undefined {
+  if (value === 'ACTIVE' || value === 'CANCELLED') return value
+  return undefined
+}

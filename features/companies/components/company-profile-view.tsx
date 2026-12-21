@@ -14,12 +14,20 @@ import { CompanyLedgerTab } from './company-ledger-tab'
 import { CompanyReportsTab } from './company-reports-tab'
 import { PurchaseDialog } from './purchase-dialog'
 import { PaymentDialog } from './payment-dialog'
+import { ReturnPurchaseDialog } from './return-purchase-dialog'
 import { CompanyDialog } from './company-dialog'
-import type { CompanyFormData, PurchaseFormData, PaymentFormData } from '../types/companies.types'
+import { CompanyReturnsTab } from './company-returns-tab'
+import type {
+  CompanyFormData,
+  PurchaseFormData,
+  PaymentFormData,
+  ReturnFormData,
+} from '../types/companies.types'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'purchases', label: 'Purchases' },
+  { id: 'returns', label: 'Purchase Returns' },
   { id: 'payments', label: 'Payments' },
   { id: 'ledger', label: 'Financial Transactions' },
   { id: 'reports', label: 'Reports' },
@@ -34,6 +42,7 @@ export function CompanyProfileView() {
   const [ledgerCurrency, setLedgerCurrency] = useState<MoneyCurrency>('USD')
   const [purchaseOpen, setPurchaseOpen] = useState(false)
   const [paymentOpen, setPaymentOpen] = useState(false)
+  const [returnOpen, setReturnOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
 
   const { data: company, isLoading } = companiesQueryClient.useCompany(companyId)
@@ -46,6 +55,8 @@ export function CompanyProfileView() {
   const cancelPurchase = companiesQueryClient.useCancelPurchase(companyId)
   const createPayment = companiesQueryClient.useCreatePayment(companyId)
   const cancelPayment = companiesQueryClient.useCancelPayment(companyId)
+  const createReturn = companiesQueryClient.useCreateReturn(companyId)
+  const cancelReturn = companiesQueryClient.useCancelReturn(companyId)
   const updateCompany = companiesQueryClient.useUpdateCompany()
 
   function handlePurchase(data: PurchaseFormData) {
@@ -54,6 +65,10 @@ export function CompanyProfileView() {
 
   function handlePayment(data: PaymentFormData) {
     createPayment.mutate(data, { onSuccess: () => setPaymentOpen(false) })
+  }
+
+  function handleReturn(data: ReturnFormData) {
+    createReturn.mutate(data, { onSuccess: () => setReturnOpen(false) })
   }
 
   function handleEdit(data: CompanyFormData) {
@@ -72,6 +87,9 @@ export function CompanyProfileView() {
           </Button>
           <Button variant="outline" size="sm" onClick={() => setPurchaseOpen(true)}>
             Purchase
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setReturnOpen(true)}>
+            Return Purchase
           </Button>
           <Button size="sm" onClick={() => setPaymentOpen(true)}>
             Payment
@@ -116,6 +134,20 @@ export function CompanyProfileView() {
               }}
             />
           )}
+          {tab === 'returns' && (
+            <CompanyReturnsTab
+              companyId={companyId}
+              companyName={company.name}
+              onAdd={() => setReturnOpen(true)}
+              cancellingId={cancelReturn.isPending ? cancelReturn.variables?.returnId ?? null : null}
+              onCancel={(purchaseReturn) => {
+                const confirmed = window.confirm(
+                  `Cancel return ${purchaseReturn.returnNumber}? Stock and supplier debt will be reversed and this record will be kept as cancelled.`,
+                )
+                if (confirmed) cancelReturn.mutate({ returnId: purchaseReturn.id })
+              }}
+            />
+          )}
           {tab === 'payments' && (
             <CompanyPaymentsTab
               payments={payments}
@@ -154,6 +186,14 @@ export function CompanyProfileView() {
         isSaving={createPayment.isPending}
         onClose={() => setPaymentOpen(false)}
         onSave={handlePayment}
+      />
+      <ReturnPurchaseDialog
+        open={returnOpen}
+        companyName={company?.name ?? ''}
+        purchases={purchases}
+        isSaving={createReturn.isPending}
+        onClose={() => setReturnOpen(false)}
+        onSave={handleReturn}
       />
       <CompanyDialog
         open={editOpen}

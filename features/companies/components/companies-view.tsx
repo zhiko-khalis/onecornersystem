@@ -53,9 +53,11 @@ export function CompaniesView() {
         (currency === 'IQD'
           ? company.totals.iqd.purchases > 0 ||
             company.totals.iqd.payments > 0 ||
+            company.totals.iqd.returns > 0 ||
             company.totals.iqd.remaining !== 0
           : company.totals.usd.purchases > 0 ||
             company.totals.usd.payments > 0 ||
+            company.totals.usd.returns > 0 ||
             company.totals.usd.remaining !== 0)
       return matchesSearch && matchesStatus && matchesCurrency
     })

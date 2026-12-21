@@ -73,6 +73,12 @@ export const API_ENDPOINTS = {
       `/api/companies/${companyId}/purchases/${purchaseId}/cancel`,
     cancelPayment: (companyId: string, paymentId: string) =>
       `/api/companies/${companyId}/payments/${paymentId}/cancel`,
+    returns: (id: string, query?: string) =>
+      `/api/companies/${id}/returns${query ? `?${query}` : ''}`,
+    returnDetail: (companyId: string, returnId: string) =>
+      `/api/companies/${companyId}/returns/${returnId}`,
+    cancelReturn: (companyId: string, returnId: string) =>
+      `/api/companies/${companyId}/returns/${returnId}/cancel`,
   },
   dashboard: {
     today: '/api/dashboard',

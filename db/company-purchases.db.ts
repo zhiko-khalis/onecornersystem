@@ -1,6 +1,6 @@
 import { prisma } from './prisma'
 import { roundMoney, type MoneyCurrency } from '@/lib/money'
-import { paymentStatusFromPaid } from './company-balances'
+import { paymentStatusFromPaid, remainingOnPurchase } from './company-balances'
 
 export interface CreatePurchaseItemInput {
   productId: string
@@ -24,6 +24,8 @@ export interface CompanyPurchaseRecord {
   currency: MoneyCurrency
   totalAmount: number
   paidAmount: number
+  returnedAmount: number
+  netAmount: number
   remainingAmount: number
   paymentStatus: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID'
   notes: string | null
@@ -40,43 +42,94 @@ export interface CompanyPurchaseRecord {
     lineTotal: number
     productName: string
     productSku: string
+    returnedQuantity: number
+    returnableQuantity: number
+    currentStock: number
   }>
 }
 
 const purchaseInclude = {
   items: {
     orderBy: { productName: 'asc' as const },
+    include: {
+      product: { select: { stock: true } },
+      returnItems: {
+        where: { purchaseReturn: { status: 'ACTIVE' } },
+        select: { quantity: true },
+      },
+    },
   },
 } as const
 
-function mapPurchase(
-  row: {
+type PurchaseRow = {
+  id: string
+  invoiceNumber: string
+  purchaseDate: Date
+  currency: MoneyCurrency
+  totalAmount: number
+  paidAmount: number
+  returnedAmount: number
+  paymentStatus: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID'
+  notes: string | null
+  status: 'ACTIVE' | 'CANCELLED'
+  cancelledAt: Date | null
+  cancelReason: string | null
+  createdAt: Date
+  companyId: string
+  items: Array<{
     id: string
-    invoiceNumber: string
-    purchaseDate: Date
-    currency: MoneyCurrency
-    totalAmount: number
-    paidAmount: number
-    paymentStatus: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID'
-    notes: string | null
-    status: 'ACTIVE' | 'CANCELLED'
-    cancelledAt: Date | null
-    cancelReason: string | null
-    createdAt: Date
-    companyId: string
-    items: Array<{
-      id: string
-      productId: string
-      quantity: number
-      unitPrice: number
-      lineTotal: number
-      productName: string
-      productSku: string
-    }>
-  },
-): CompanyPurchaseRecord {
-  const remainingAmount = roundMoney(Math.max(0, row.totalAmount - row.paidAmount), row.currency)
-  return { ...row, remainingAmount }
+    productId: string
+    quantity: number
+    unitPrice: number
+    lineTotal: number
+    productName: string
+    productSku: string
+    product: { stock: number }
+    returnItems: Array<{ quantity: number }>
+  }>
+}
+
+function mapPurchase(row: PurchaseRow): CompanyPurchaseRecord {
+  const netAmount = roundMoney(Math.max(0, row.totalAmount - row.returnedAmount), row.currency)
+  const remainingAmount = remainingOnPurchase(
+    row.totalAmount,
+    row.paidAmount,
+    row.currency,
+    row.returnedAmount,
+  )
+  return {
+    id: row.id,
+    invoiceNumber: row.invoiceNumber,
+    purchaseDate: row.purchaseDate,
+    currency: row.currency,
+    totalAmount: row.totalAmount,
+    paidAmount: row.paidAmount,
+    returnedAmount: row.returnedAmount,
+    netAmount,
+    remainingAmount,
+    paymentStatus: row.paymentStatus,
+    notes: row.notes,
+    status: row.status,
+    cancelledAt: row.cancelledAt,
+    cancelReason: row.cancelReason,
+    createdAt: row.createdAt,
+    companyId: row.companyId,
+    items: row.items.map((item) => {
+      const returnedQuantity = item.returnItems.reduce((sum, line) => sum + line.quantity, 0)
+      return {
+        id: item.id,
+        productId: item.productId,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal,
+        productName: item.productName,
+        productSku: item.productSku,
+        returnedQuantity,
+        returnableQuantity: Math.max(0, item.quantity - returnedQuantity),
+        currentStock: item.product.stock,
+      }
+    }),
+  }
 }
 
 function weightedCost(currentCost: number, currentStock: number, unitPrice: number, qty: number): number {
@@ -207,6 +260,9 @@ export const companyPurchasesDb = {
       if (hasActiveAllocations || purchase.paidAmount > 0) {
         throw new Error('Cancel allocated payments before cancelling this purchase')
       }
+      if (purchase.returnedAmount > 0) {
+        throw new Error('Cancel purchase returns before cancelling this purchase')
+      }
 
       for (const item of purchase.items) {
         const product = await tx.product.findUnique({ where: { id: item.productId } })
@@ -228,7 +284,7 @@ export const companyPurchasesDb = {
           status: 'CANCELLED',
           cancelledAt: new Date(),
           cancelReason: reason?.trim() || 'Cancelled',
-          paymentStatus: paymentStatusFromPaid(purchase.totalAmount, 0, purchase.currency),
+          paymentStatus: paymentStatusFromPaid(purchase.totalAmount, 0, purchase.currency, 0),
         },
         include: purchaseInclude,
       })

@@ -50,13 +50,15 @@ export function CompanyDebtReportView() {
     if (!report) return
     downloadCsv(
       'company-debt-report.csv',
-      ['Company', 'Currency', 'Total Purchases', 'Total Payments', 'Remaining Debt', 'Last Payment'],
+      ['Company', 'Currency', 'Total Purchases', 'Total Returns', 'Total Payments', 'Remaining Debt', 'Supplier Credit', 'Last Payment'],
       report.rows.map((row) => [
         row.companyName,
         row.currency,
         String(row.totalPurchases),
+        String(row.totalReturns),
         String(row.totalPayments),
         String(row.remainingDebt),
+        String(row.supplierCredit),
         row.lastPaymentAt ? new Date(row.lastPaymentAt).toISOString().slice(0, 10) : '',
       ]),
     )
@@ -123,21 +125,23 @@ export function CompanyDebtReportView() {
               <TableHead>Company</TableHead>
               <TableHead>Currency</TableHead>
               <TableHead className="text-right">Total Purchases</TableHead>
+              <TableHead className="text-right">Total Returns</TableHead>
               <TableHead className="text-right">Total Payments</TableHead>
               <TableHead className="text-right">Remaining Debt</TableHead>
+              <TableHead className="text-right">Supplier Credit</TableHead>
               <TableHead>Last Payment</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={8}>
                   <div className="h-16 animate-pulse rounded bg-muted" />
                 </TableCell>
               </TableRow>
             ) : !report || report.rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-12 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={8} className="py-12 text-center text-sm text-muted-foreground">
                   No company debt activity for this filter
                 </TableCell>
               </TableRow>
@@ -152,10 +156,16 @@ export function CompanyDebtReportView() {
                     {formatMoney(row.totalPurchases, row.currency)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
+                    {formatMoney(row.totalReturns, row.currency)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
                     {formatMoney(row.totalPayments, row.currency)}
                   </TableCell>
                   <TableCell className="text-right font-semibold tabular-nums text-primary">
                     {formatMoney(row.remainingDebt, row.currency)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatMoney(row.supplierCredit, row.currency)}
                   </TableCell>
                   <TableCell>{formatDate(row.lastPaymentAt)}</TableCell>
                 </TableRow>

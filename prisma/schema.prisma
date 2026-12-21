@@ -76,6 +76,8 @@ model Product {
 
   saleItems SaleItem[]
   companyPurchaseItems CompanyPurchaseItem[]
+  purchaseReturnItems PurchaseReturnItem[]
+  inventoryAdjustments InventoryAdjustment[]
 
   @@index([sku])
   @@index([category])
@@ -215,6 +217,18 @@ enum SupplierPaymentMethod {
   OTHER
 }
 
+enum PurchaseReturnReason {
+  DAMAGED
+  INCORRECT
+  EXPIRED
+  OTHER
+}
+
+enum InventoryAdjustmentReason {
+  PURCHASE_RETURN
+  PURCHASE_RETURN_CANCELLED
+}
+
 /// Supplier / vendor from which the shop buys inventory on credit or cash.
 model Company {
   id                  String   @id @default(uuid())
@@ -231,6 +245,7 @@ model Company {
 
   purchases CompanyPurchase[]
   payments  CompanyPayment[]
+  purchaseReturns PurchaseReturn[]
 
   @@index([name])
   @@index([isActive])
@@ -246,6 +261,7 @@ model CompanyPurchase {
   currency       MoneyCurrency
   totalAmount    Float
   paidAmount     Float                 @default(0)
+  returnedAmount Float                 @default(0)
   paymentStatus  PurchasePaymentStatus @default(UNPAID)
   notes          String?
   status         RecordStatus          @default(ACTIVE)
@@ -259,6 +275,7 @@ model CompanyPurchase {
 
   items       CompanyPurchaseItem[]
   allocations CompanyPaymentAllocation[]
+  returns     PurchaseReturn[]
 
   @@unique([companyId, invoiceNumber])
   @@index([companyId])
@@ -283,6 +300,8 @@ model CompanyPurchaseItem {
 
   productId String
   product   Product @relation(fields: [productId], references: [id])
+
+  returnItems PurchaseReturnItem[]
 
   @@index([purchaseId])
   @@index([productId])
@@ -335,4 +354,79 @@ model CompanyPaymentAllocation {
   @@index([paymentId])
   @@index([purchaseId])
   @@map("company_payment_allocations")
+}
+
+/// Supplier return against an original company purchase. Never permanently deleted.
+model PurchaseReturn {
+  id           String               @id @default(uuid())
+  returnNumber String               @unique
+  returnDate   DateTime
+  currency     MoneyCurrency
+  totalAmount  Float
+  reason       PurchaseReturnReason
+  notes        String?
+  status       RecordStatus         @default(ACTIVE)
+  cancelledAt  DateTime?
+  cancelReason String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  purchaseId String
+  purchase   CompanyPurchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+
+  items                PurchaseReturnItem[]
+  inventoryAdjustments InventoryAdjustment[]
+
+  @@index([companyId])
+  @@index([purchaseId])
+  @@index([returnDate])
+  @@index([status])
+  @@index([currency])
+  @@map("purchase_returns")
+}
+
+model PurchaseReturnItem {
+  id          String @id @default(uuid())
+  quantity    Int
+  unitPrice   Float
+  lineTotal   Float
+  productName String
+  productSku  String
+
+  purchaseReturnId String
+  purchaseReturn   PurchaseReturn @relation(fields: [purchaseReturnId], references: [id], onDelete: Restrict)
+
+  purchaseItemId String
+  purchaseItem   CompanyPurchaseItem @relation(fields: [purchaseItemId], references: [id], onDelete: Restrict)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([purchaseReturnId])
+  @@index([purchaseItemId])
+  @@index([productId])
+  @@map("purchase_return_items")
+}
+
+/// Stock movement history. Purchase returns write a row here instead of silent stock edits.
+model InventoryAdjustment {
+  id        String                     @id @default(uuid())
+  quantity  Int
+  reason    InventoryAdjustmentReason
+  notes     String?
+  createdAt DateTime                   @default(now())
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  purchaseReturnId String?
+  purchaseReturn   PurchaseReturn? @relation(fields: [purchaseReturnId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+  @@index([createdAt])
+  @@index([reason])
+  @@map("inventory_adjustments")
 }

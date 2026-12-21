@@ -11,6 +11,9 @@ import type {
   LedgerEntry,
   PaymentFormData,
   PurchaseFormData,
+  PurchaseReturn,
+  ReturnFormData,
+  ReturnListFilters,
 } from '../types/companies.types'
 
 function parseNumber(value: string): number {
@@ -114,6 +117,46 @@ export const companiesApi = {
   cancelPayment: async (companyId: string, paymentId: string, reason?: string): Promise<CompanyPayment> => {
     const res = await apiClient.post<CompanyPayment>(
       API_ENDPOINTS.companies.cancelPayment(companyId, paymentId),
+      { reason },
+    )
+    return res.data
+  },
+
+  getReturns: async (
+    companyId: string,
+    filters: ReturnListFilters = {},
+  ): Promise<PurchaseReturn[]> => {
+    const params = new URLSearchParams()
+    if (filters.from) params.set('from', filters.from)
+    if (filters.to) params.set('to', filters.to)
+    if (filters.currency) params.set('currency', filters.currency)
+    if (filters.status) params.set('status', filters.status)
+    const query = params.toString()
+    const res = await apiClient.get<PurchaseReturn[]>(API_ENDPOINTS.companies.returns(companyId, query))
+    return res.data
+  },
+
+  createReturn: async (companyId: string, data: ReturnFormData): Promise<PurchaseReturn> => {
+    const res = await apiClient.post<PurchaseReturn>(API_ENDPOINTS.companies.returns(companyId), {
+      purchaseId: data.purchaseId,
+      returnDate: data.returnDate,
+      reason: data.reason,
+      notes: data.notes.trim() || undefined,
+      items: data.items.map((item) => ({
+        purchaseItemId: item.purchaseItemId,
+        quantity: item.quantity,
+      })),
+    })
+    return res.data
+  },
+
+  cancelReturn: async (
+    companyId: string,
+    returnId: string,
+    reason?: string,
+  ): Promise<PurchaseReturn> => {
+    const res = await apiClient.post<PurchaseReturn>(
+      API_ENDPOINTS.companies.cancelReturn(companyId, returnId),
       { reason },
     )
     return res.data

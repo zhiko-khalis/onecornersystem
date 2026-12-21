@@ -41,7 +41,7 @@ export function CurrencyAmount({
 
 export function totalsPair(
   totals: DualCurrencyTotals,
-  field: 'purchases' | 'payments' | 'remaining' | 'opening',
+  field: 'purchases' | 'returns' | 'payments' | 'remaining' | 'outstanding' | 'credit' | 'opening',
 ): { iqd: number; usd: number } {
   return { iqd: totals.iqd[field], usd: totals.usd[field] }
 }

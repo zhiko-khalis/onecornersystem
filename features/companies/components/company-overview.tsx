@@ -23,14 +23,19 @@ export function CompanyOverview({ company }: CompanyOverviewProps) {
     .filter((value): value is string => Boolean(value))
     .sort()
     .at(-1) ?? null
+  const lastReturn = [company.totals.iqd.lastReturnAt, company.totals.usd.lastReturnAt]
+    .filter((value): value is string => Boolean(value))
+    .sort()
+    .at(-1) ?? null
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {[
           { label: 'Total Purchases', pair: totalsPair(company.totals, 'purchases') },
+          { label: 'Total Purchase Returns', pair: totalsPair(company.totals, 'returns') },
           { label: 'Total Payments', pair: totalsPair(company.totals, 'payments') },
-          { label: 'Outstanding Debt', pair: totalsPair(company.totals, 'remaining') },
+          { label: 'Outstanding Debt', pair: totalsPair(company.totals, 'outstanding') },
           { label: 'Opening Balance', pair: totalsPair(company.totals, 'opening') },
         ].map((card) => (
           <div key={card.label} className="rounded-xl border border-border bg-card p-4">
@@ -64,10 +69,20 @@ export function CompanyOverview({ company }: CompanyOverviewProps) {
             <dd>{formatDate(lastPurchase)}</dd>
             <dt className="text-white/40">Last payment</dt>
             <dd>{formatDate(lastPayment)}</dd>
+            <dt className="text-white/40">Last return</dt>
+            <dd>{formatDate(lastReturn)}</dd>
             <dt className="text-white/40">IQD remaining</dt>
-            <dd>{formatIQD(company.totals.iqd.remaining)}</dd>
+            <dd>
+              {company.totals.iqd.credit > 0
+                ? `${formatIQD(company.totals.iqd.credit)} credit`
+                : formatIQD(company.totals.iqd.outstanding)}
+            </dd>
             <dt className="text-white/40">USD remaining</dt>
-            <dd>{formatUSD(company.totals.usd.remaining)}</dd>
+            <dd>
+              {company.totals.usd.credit > 0
+                ? `${formatUSD(company.totals.usd.credit)} credit`
+                : formatUSD(company.totals.usd.outstanding)}
+            </dd>
           </dl>
         </div>
       </div>

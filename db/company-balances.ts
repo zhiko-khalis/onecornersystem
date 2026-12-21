@@ -5,10 +5,14 @@ export type CompanyDebtStatus = 'UNPAID' | 'PARTIAL' | 'PAID' | 'CREDIT'
 export interface CurrencyTotals {
   opening: number
   purchases: number
+  returns: number
   payments: number
   remaining: number
+  outstanding: number
+  credit: number
   lastPurchaseAt: string | null
   lastPaymentAt: string | null
+  lastReturnAt: string | null
 }
 
 export interface DualCurrencyTotals {
@@ -30,14 +34,25 @@ export interface PaymentBalanceSlice {
   status: 'ACTIVE' | 'CANCELLED'
 }
 
+export interface ReturnBalanceSlice {
+  currency: MoneyCurrency
+  totalAmount: number
+  returnDate: Date | string
+  status: 'ACTIVE' | 'CANCELLED'
+}
+
 function emptyTotals(opening: number): CurrencyTotals {
   return {
-    opening: opening,
+    opening,
     purchases: 0,
+    returns: 0,
     payments: 0,
     remaining: opening,
+    outstanding: Math.max(0, opening),
+    credit: Math.max(0, -opening),
     lastPurchaseAt: null,
     lastPaymentAt: null,
+    lastReturnAt: null,
   }
 }
 
@@ -50,15 +65,25 @@ function later(a: string | null, b: string): string {
   return a >= b ? a : b
 }
 
+export function netPurchaseAmount(
+  totalAmount: number,
+  returnedAmount: number,
+  currency: MoneyCurrency,
+): number {
+  return roundMoney(Math.max(0, totalAmount - returnedAmount), currency)
+}
+
 export function paymentStatusFromPaid(
   totalAmount: number,
   paidAmount: number,
   currency: MoneyCurrency,
+  returnedAmount = 0,
 ): 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' {
-  const total = roundMoney(totalAmount, currency)
+  const net = netPurchaseAmount(totalAmount, returnedAmount, currency)
   const paid = roundMoney(paidAmount, currency)
+  if (net <= 0) return 'PAID'
   if (paid <= 0) return 'UNPAID'
-  if (paid >= total) return 'PAID'
+  if (paid >= net) return 'PAID'
   return 'PARTIALLY_PAID'
 }
 
@@ -66,8 +91,10 @@ export function remainingOnPurchase(
   totalAmount: number,
   paidAmount: number,
   currency: MoneyCurrency,
+  returnedAmount = 0,
 ): number {
-  return roundMoney(Math.max(0, totalAmount - paidAmount), currency)
+  const net = netPurchaseAmount(totalAmount, returnedAmount, currency)
+  return roundMoney(Math.max(0, net - paidAmount), currency)
 }
 
 export function computeCurrencyTotals(
@@ -75,6 +102,7 @@ export function computeCurrencyTotals(
   opening: number,
   purchases: PurchaseBalanceSlice[],
   payments: PaymentBalanceSlice[],
+  returns: ReturnBalanceSlice[] = [],
 ): CurrencyTotals {
   const openingRounded = roundMoney(opening, currency)
   const totals = emptyTotals(openingRounded)
@@ -85,6 +113,12 @@ export function computeCurrencyTotals(
     totals.lastPurchaseAt = later(totals.lastPurchaseAt, toIso(purchase.purchaseDate))
   }
 
+  for (const purchaseReturn of returns) {
+    if (purchaseReturn.currency !== currency || purchaseReturn.status !== 'ACTIVE') continue
+    totals.returns = roundMoney(totals.returns + purchaseReturn.totalAmount, currency)
+    totals.lastReturnAt = later(totals.lastReturnAt, toIso(purchaseReturn.returnDate))
+  }
+
   for (const payment of payments) {
     if (payment.currency !== currency || payment.status !== 'ACTIVE') continue
     totals.payments = roundMoney(totals.payments + payment.amount, currency)
@@ -92,9 +126,11 @@ export function computeCurrencyTotals(
   }
 
   totals.remaining = roundMoney(
-    totals.opening + totals.purchases - totals.payments,
+    totals.opening + totals.purchases - totals.returns - totals.payments,
     currency,
   )
+  totals.outstanding = roundMoney(Math.max(0, totals.remaining), currency)
+  totals.credit = roundMoney(Math.max(0, -totals.remaining), currency)
   return totals
 }
 
@@ -103,10 +139,11 @@ export function computeDualTotals(
   openingUsd: number,
   purchases: PurchaseBalanceSlice[],
   payments: PaymentBalanceSlice[],
+  returns: ReturnBalanceSlice[] = [],
 ): DualCurrencyTotals {
   return {
-    iqd: computeCurrencyTotals('IQD', openingIqd, purchases, payments),
-    usd: computeCurrencyTotals('USD', openingUsd, purchases, payments),
+    iqd: computeCurrencyTotals('IQD', openingIqd, purchases, payments, returns),
+    usd: computeCurrencyTotals('USD', openingUsd, purchases, payments, returns),
   }
 }
 
@@ -114,10 +151,11 @@ export function companyDebtStatus(totals: DualCurrencyTotals): CompanyDebtStatus
   const remaining = totals.iqd.remaining + totals.usd.remaining
   const payments = totals.iqd.payments + totals.usd.payments
   const purchases = totals.iqd.purchases + totals.usd.purchases
+  const returns = totals.iqd.returns + totals.usd.returns
   const opening = totals.iqd.opening + totals.usd.opening
 
   if (remaining < 0) return 'CREDIT'
-  if (remaining === 0 && (purchases > 0 || opening > 0 || payments > 0)) return 'PAID'
+  if (remaining === 0 && (purchases > 0 || opening > 0 || payments > 0 || returns > 0)) return 'PAID'
   if (remaining === 0) return 'PAID'
   if (payments > 0) return 'PARTIAL'
   return 'UNPAID'

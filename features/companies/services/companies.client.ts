@@ -20,6 +20,9 @@ import type {
   LedgerEntry,
   PaymentFormData,
   PurchaseFormData,
+  PurchaseReturn,
+  ReturnFormData,
+  ReturnListFilters,
 } from '../types/companies.types'
 
 function invalidateCompany(qc: ReturnType<typeof useQueryClient>, companyId?: string) {
@@ -31,6 +34,7 @@ function invalidateCompany(qc: ReturnType<typeof useQueryClient>, companyId?: st
     qc.invalidateQueries({ queryKey: QUERY_KEYS.companies.detail(companyId) })
     qc.invalidateQueries({ queryKey: QUERY_KEYS.companies.purchases(companyId) })
     qc.invalidateQueries({ queryKey: QUERY_KEYS.companies.payments(companyId) })
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.companies.returns(companyId) })
   }
 }
 
@@ -67,6 +71,18 @@ export const companiesQueryClient = {
       queryFn: () => companiesApi.getPayments(companyId),
       enabled: companyId.length > 0,
     }),
+
+  useReturns: (
+    companyId: string,
+    filters: ReturnListFilters = {},
+  ): UseQueryResult<PurchaseReturn[]> => {
+    const query = JSON.stringify(filters)
+    return useQuery({
+      queryKey: QUERY_KEYS.companies.returns(companyId, query),
+      queryFn: () => companiesApi.getReturns(companyId, filters),
+      enabled: companyId.length > 0,
+    })
+  },
 
   useLedger: (companyId: string, currency: MoneyCurrency): UseQueryResult<LedgerEntry[]> =>
     useQuery({
@@ -211,6 +227,53 @@ export const companiesQueryClient = {
       },
       onError: (error) => {
         addToast({ variant: 'error', title: 'Could not cancel payment', description: error.message })
+      },
+    })
+  },
+
+  useCreateReturn: (
+    companyId: string,
+  ): UseMutationResult<PurchaseReturn, Error, ReturnFormData> => {
+    const qc = useQueryClient()
+    const addToast = useToastStore((s) => s.addToast)
+    return useMutation({
+      mutationFn: (data) => companiesApi.createReturn(companyId, data),
+      onSuccess: (purchaseReturn) => {
+        invalidateCompany(qc, companyId)
+        addToast({
+          variant: 'success',
+          title: 'Purchase return recorded',
+          description: `${purchaseReturn.returnNumber} · ${formatMoney(purchaseReturn.totalAmount, purchaseReturn.currency)}`,
+        })
+      },
+      onError: (error) => {
+        addToast({
+          variant: 'error',
+          title: 'Could not record purchase return',
+          description: error.message,
+        })
+      },
+    })
+  },
+
+  useCancelReturn: (
+    companyId: string,
+  ): UseMutationResult<PurchaseReturn, Error, { returnId: string; reason?: string }> => {
+    const qc = useQueryClient()
+    const addToast = useToastStore((s) => s.addToast)
+    return useMutation({
+      mutationFn: ({ returnId, reason }) =>
+        companiesApi.cancelReturn(companyId, returnId, reason),
+      onSuccess: () => {
+        invalidateCompany(qc, companyId)
+        addToast({ variant: 'success', title: 'Purchase return cancelled' })
+      },
+      onError: (error) => {
+        addToast({
+          variant: 'error',
+          title: 'Could not cancel purchase return',
+          description: error.message,
+        })
       },
     })
   },

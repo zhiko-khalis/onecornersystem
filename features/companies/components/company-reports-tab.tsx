@@ -19,13 +19,15 @@ export function CompanyReportsTab({ company }: CompanyReportsTabProps) {
     if (!report) return
     downloadCsv(
       `${company.name.replace(/\s+/g, '-').toLowerCase()}-debt-report.csv`,
-      ['Company', 'Currency', 'Total Purchases', 'Total Payments', 'Remaining Debt', 'Last Payment'],
+      ['Company', 'Currency', 'Total Purchases', 'Total Returns', 'Total Payments', 'Remaining Debt', 'Supplier Credit', 'Last Payment'],
       report.rows.map((row) => [
         row.companyName,
         row.currency,
         String(row.totalPurchases),
+        String(row.totalReturns),
         String(row.totalPayments),
         String(row.remainingDebt),
+        String(row.supplierCredit),
         row.lastPaymentAt ? new Date(row.lastPaymentAt).toISOString().slice(0, 10) : '',
       ]),
     )
@@ -53,7 +55,7 @@ export function CompanyReportsTab({ company }: CompanyReportsTabProps) {
             {report.rows.map((row) => (
               <div
                 key={row.currency}
-                className="grid grid-cols-2 gap-2 rounded-lg border border-border px-4 py-3 text-sm md:grid-cols-4"
+                className="grid grid-cols-2 gap-2 rounded-lg border border-border px-4 py-3 text-sm md:grid-cols-5"
               >
                 <div>
                   <p className="text-xs text-white/40">Currency</p>
@@ -62,6 +64,10 @@ export function CompanyReportsTab({ company }: CompanyReportsTabProps) {
                 <div>
                   <p className="text-xs text-white/40">Purchases</p>
                   <p>{formatMoney(row.totalPurchases, row.currency)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-white/40">Returns</p>
+                  <p>{formatMoney(row.totalReturns, row.currency)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-white/40">Payments</p>

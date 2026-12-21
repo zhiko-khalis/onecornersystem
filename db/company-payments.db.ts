@@ -113,6 +113,7 @@ function planAllocations(
     id: string
     totalAmount: number
     paidAmount: number
+    returnedAmount: number
     purchaseDate: Date
     createdAt: Date
   }>,
@@ -121,7 +122,12 @@ function planAllocations(
   const remainingById = new Map(
     purchases.map((purchase) => [
       purchase.id,
-      remainingOnPurchase(purchase.totalAmount, purchase.paidAmount, currency),
+      remainingOnPurchase(
+        purchase.totalAmount,
+        purchase.paidAmount,
+        currency,
+        purchase.returnedAmount,
+      ),
     ]),
   )
 
@@ -149,7 +155,12 @@ function planAllocations(
       purchaseId: purchase.id,
       amount: applied,
       nextPaid,
-      nextStatus: paymentStatusFromPaid(purchase.totalAmount, nextPaid, currency),
+      nextStatus: paymentStatusFromPaid(
+        purchase.totalAmount,
+        nextPaid,
+        currency,
+        purchase.returnedAmount,
+      ),
     })
     leftover = roundMoney(leftover - applied, currency)
   }
@@ -197,7 +208,7 @@ export const companyPaymentsDb = {
       const company = await tx.company.findUnique({ where: { id: input.companyId } })
       if (!company) throw new Error('Company not found')
 
-      const [purchases, payments] = await Promise.all([
+      const [purchases, payments, returns] = await Promise.all([
         tx.companyPurchase.findMany({
           where: { companyId: input.companyId, currency: input.currency },
           orderBy: [{ purchaseDate: 'asc' }, { createdAt: 'asc' }],
@@ -205,11 +216,14 @@ export const companyPaymentsDb = {
         tx.companyPayment.findMany({
           where: { companyId: input.companyId, currency: input.currency },
         }),
+        tx.purchaseReturn.findMany({
+          where: { companyId: input.companyId, currency: input.currency },
+        }),
       ])
 
       const opening =
         input.currency === 'USD' ? company.openingBalanceUsd : company.openingBalanceIqd
-      const totals = computeCurrencyTotals(input.currency, opening, purchases, payments)
+      const totals = computeCurrencyTotals(input.currency, opening, purchases, payments, returns)
       const outstanding = totals.remaining
       const excess = roundMoney(amount - Math.max(outstanding, 0), input.currency)
 
@@ -220,7 +234,12 @@ export const companyPaymentsDb = {
       const openPurchases = purchases.filter(
         (purchase) =>
           purchase.status === 'ACTIVE' &&
-          remainingOnPurchase(purchase.totalAmount, purchase.paidAmount, input.currency) > 0,
+          remainingOnPurchase(
+            purchase.totalAmount,
+            purchase.paidAmount,
+            input.currency,
+            purchase.returnedAmount,
+          ) > 0,
       )
 
       if (input.purchaseId) {
@@ -305,6 +324,7 @@ export const companyPaymentsDb = {
               purchase.totalAmount,
               nextPaid,
               payment.currency,
+              purchase.returnedAmount,
             ),
           },
         })

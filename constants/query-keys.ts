@@ -41,6 +41,7 @@ export const QUERY_KEYS = {
     detail: (id: string) => ['companies', 'detail', id] as const,
     purchases: (id: string) => ['companies', 'purchases', id] as const,
     payments: (id: string) => ['companies', 'payments', id] as const,
+    returns: (id: string, query?: string) => ['companies', 'returns', id, query] as const,
     ledger: (id: string, currency: string) => ['companies', 'ledger', id, currency] as const,
     report: (query: string) => ['companies', 'report', query] as const,
   },

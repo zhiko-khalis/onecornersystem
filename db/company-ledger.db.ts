@@ -6,9 +6,11 @@ import { computeCurrencyTotals } from './company-balances'
 export type LedgerEntryType =
   | 'OPENING_BALANCE'
   | 'PURCHASE'
+  | 'PURCHASE_RETURN'
   | 'PAYMENT'
   | 'ADVANCE'
   | 'CANCELLED_PURCHASE'
+  | 'CANCELLED_PURCHASE_RETURN'
   | 'CANCELLED_PAYMENT'
 
 export interface LedgerEntry {
@@ -33,7 +35,7 @@ export const companyLedgerDb = {
     const company = await prisma.company.findUnique({ where: { id: companyId } })
     if (!company) throw new Error('Company not found')
 
-    const [purchases, payments] = await Promise.all([
+    const [purchases, payments, returns] = await Promise.all([
       prisma.companyPurchase.findMany({
         where: { companyId, currency },
         include: { items: true },
@@ -45,6 +47,14 @@ export const companyLedgerDb = {
           allocations: { include: { purchase: { select: { invoiceNumber: true } } } },
         },
         orderBy: [{ paymentDate: 'asc' }, { createdAt: 'asc' }],
+      }),
+      prisma.purchaseReturn.findMany({
+        where: { companyId, currency },
+        include: {
+          items: true,
+          purchase: { select: { invoiceNumber: true } },
+        },
+        orderBy: [{ returnDate: 'asc' }, { createdAt: 'asc' }],
       }),
     ])
 
@@ -116,6 +126,38 @@ export const companyLedgerDb = {
       })
     }
 
+    for (const purchaseReturn of returns) {
+      const itemCount = purchaseReturn.items.length
+      const cancelled = purchaseReturn.status === 'CANCELLED'
+      const description = cancelled
+        ? `Cancelled purchase return — invoice ${purchaseReturn.purchase.invoiceNumber}`
+        : `Purchase return — invoice ${purchaseReturn.purchase.invoiceNumber} · ${itemCount} item${itemCount === 1 ? '' : 's'}`
+      raw.push({
+        sort: entrySortTime(purchaseReturn.returnDate, purchaseReturn.createdAt),
+        build: (running) => {
+          const applies = purchaseReturn.status === 'ACTIVE'
+          const next = applies
+            ? roundMoney(running - purchaseReturn.totalAmount, currency)
+            : running
+          return {
+            next,
+            entry: {
+              id: purchaseReturn.id,
+              type: cancelled ? 'CANCELLED_PURCHASE_RETURN' : 'PURCHASE_RETURN',
+              date: purchaseReturn.returnDate,
+              reference: purchaseReturn.returnNumber,
+              description: purchaseReturn.notes?.trim() || description,
+              debit: 0,
+              credit: purchaseReturn.totalAmount,
+              runningBalance: next,
+              status: purchaseReturn.status,
+              currency,
+            },
+          }
+        },
+      })
+    }
+
     for (const payment of payments) {
       const invoices = payment.allocations
         .map((allocation) => allocation.purchase.invoiceNumber)
@@ -174,8 +216,10 @@ export interface CompanyDebtReportRow {
   companyName: string
   currency: MoneyCurrency
   totalPurchases: number
+  totalReturns: number
   totalPayments: number
   remainingDebt: number
+  supplierCredit: number
   lastPaymentAt: string | null
   lastPurchaseAt: string | null
 }
@@ -187,6 +231,7 @@ export interface CompanyDebtReport {
   rows: CompanyDebtReportRow[]
   totals: {
     purchases: number
+    returns: number
     payments: number
     remaining: number
   }
@@ -222,6 +267,14 @@ export const companyReportsDb = {
             status: true,
           },
         },
+        purchaseReturns: {
+          select: {
+            currency: true,
+            totalAmount: true,
+            returnDate: true,
+            status: true,
+          },
+        },
       },
     })
 
@@ -242,17 +295,29 @@ export const companyReportsDb = {
         const periodPayments = company.payments.filter(
           (payment) => payment.currency === currency && inRange(payment.paymentDate),
         )
+        const periodReturns = company.purchaseReturns.filter(
+          (purchaseReturn) =>
+            purchaseReturn.currency === currency && inRange(purchaseReturn.returnDate),
+        )
         const current = computeCurrencyTotals(
           currency,
           opening,
           company.purchases,
           company.payments,
+          company.purchaseReturns,
         )
-        const period = computeCurrencyTotals(currency, opening, periodPurchases, periodPayments)
+        const period = computeCurrencyTotals(
+          currency,
+          opening,
+          periodPurchases,
+          periodPayments,
+          periodReturns,
+        )
 
         if (
           period.purchases === 0 &&
           period.payments === 0 &&
+          period.returns === 0 &&
           current.remaining === 0 &&
           opening === 0
         ) {
@@ -264,8 +329,10 @@ export const companyReportsDb = {
           companyName: company.name,
           currency,
           totalPurchases: period.purchases,
+          totalReturns: period.returns,
           totalPayments: period.payments,
-          remainingDebt: current.remaining,
+          remainingDebt: current.outstanding,
+          supplierCredit: current.credit,
           lastPaymentAt: current.lastPaymentAt,
           lastPurchaseAt: current.lastPurchaseAt,
         })
@@ -273,17 +340,22 @@ export const companyReportsDb = {
     }
 
     const totalsCurrency = filters.currency ?? 'USD'
+    const matching = rows.filter((row) => row.currency === totalsCurrency)
     const totals = {
       purchases: roundMoney(
-        rows.filter((row) => row.currency === totalsCurrency).reduce((s, r) => s + r.totalPurchases, 0),
+        matching.reduce((sum, row) => sum + row.totalPurchases, 0),
+        totalsCurrency,
+      ),
+      returns: roundMoney(
+        matching.reduce((sum, row) => sum + row.totalReturns, 0),
         totalsCurrency,
       ),
       payments: roundMoney(
-        rows.filter((row) => row.currency === totalsCurrency).reduce((s, r) => s + r.totalPayments, 0),
+        matching.reduce((sum, row) => sum + row.totalPayments, 0),
         totalsCurrency,
       ),
       remaining: roundMoney(
-        rows.filter((row) => row.currency === totalsCurrency).reduce((s, r) => s + r.remainingDebt, 0),
+        matching.reduce((sum, row) => sum + row.remainingDebt, 0),
         totalsCurrency,
       ),
     }
