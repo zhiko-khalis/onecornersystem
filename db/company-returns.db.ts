@@ -326,7 +326,7 @@ export const companyReturnsDb = {
             include: returnInclude,
           })
         },
-          { timeout: 20000, maxWait: 5000 },
+          { timeout: 20000, maxWait: 10000 },
         )
 
         return mapReturn(created)
@@ -414,7 +414,7 @@ export const companyReturnsDb = {
         },
         include: returnInclude,
       })
-    }, { timeout: 20000, maxWait: 5000 })
+    }, { timeout: 20000, maxWait: 10000 })
 
     return mapReturn(updated)
   },

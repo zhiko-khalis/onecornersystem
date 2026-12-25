@@ -194,11 +194,29 @@ export const companyPurchasesDb = {
       input.currency,
     )
 
-    const created = await prisma.$transaction(async (tx) => {
-      const company = await tx.company.findUnique({ where: { id: input.companyId } })
-      if (!company) throw new Error('Company not found')
+    const company = await prisma.company.findUnique({ where: { id: input.companyId } })
+    if (!company) throw new Error('Company not found')
 
-      const purchase = await tx.companyPurchase.create({
+    const productState = new Map(
+      products.map((product) => [product.id, { stock: product.stock, cost: product.cost }]),
+    )
+    const productWrites = new Map<string, { quantity: number; cost: number }>()
+
+    for (const row of prepared) {
+      const state = productState.get(row.product.id)
+      if (!state) throw new Error(`Product not found: ${row.product.id}`)
+      const nextCost = weightedCost(state.cost, state.stock, row.unitPrice, row.item.quantity)
+      const nextStock = state.stock + row.item.quantity
+      productState.set(row.product.id, { stock: nextStock, cost: nextCost })
+      const currentWrite = productWrites.get(row.product.id)
+      productWrites.set(row.product.id, {
+        quantity: (currentWrite?.quantity ?? 0) + row.item.quantity,
+        cost: nextCost,
+      })
+    }
+
+    const [created] = await prisma.$transaction([
+      prisma.companyPurchase.create({
         data: {
           companyId: input.companyId,
           invoiceNumber: input.invoiceNumber,
@@ -220,22 +238,17 @@ export const companyPurchasesDb = {
           },
         },
         include: purchaseInclude,
-      })
-
-      for (const row of prepared) {
-        const latest = await tx.product.findUnique({ where: { id: row.product.id } })
-        if (!latest) throw new Error(`Product not found: ${row.product.id}`)
-        await tx.product.update({
-          where: { id: latest.id },
+      }),
+      ...Array.from(productWrites.entries()).map(([productId, write]) =>
+        prisma.product.update({
+          where: { id: productId },
           data: {
-            stock: { increment: row.item.quantity },
-            cost: weightedCost(latest.cost, latest.stock, row.unitPrice, row.item.quantity),
+            stock: { increment: write.quantity },
+            cost: write.cost,
           },
-        })
-      }
-
-      return purchase
-    })
+        }),
+      ),
+    ])
 
     return mapPurchase(created)
   },
@@ -288,7 +301,7 @@ export const companyPurchasesDb = {
         },
         include: purchaseInclude,
       })
-    })
+    }, { timeout: 20000, maxWait: 10000 })
 
     return mapPurchase(created)
   },

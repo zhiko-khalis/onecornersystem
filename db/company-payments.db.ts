@@ -291,7 +291,7 @@ export const companyPaymentsDb = {
       }
 
       return payment
-    })
+    }, { timeout: 20000, maxWait: 10000 })
 
     return mapPayment(created)
   },
@@ -339,7 +339,7 @@ export const companyPaymentsDb = {
         },
         include: paymentInclude,
       })
-    })
+    }, { timeout: 20000, maxWait: 10000 })
 
     return mapPayment(updated)
   },
